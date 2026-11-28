@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
     <link rel="stylesheet" href="./src/styles.css?v=finance-3" />
-    <link rel="stylesheet" href="./src/workouts.css?v=2" />
+    <link rel="stylesheet" href="./src/workouts.css?v=3" />
   </head>
   <body>
     <div id="app">
@@ -25,7 +25,7 @@
             <button class="nav-button" type="button" data-page="debts" aria-label="Debts & Credits" title="Debts & Credits">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect><path d="M7 9h10M7 13h6"></path></svg>
             </button>
-            <button class="nav-button" type="button" data-page="workouts" aria-label="Workouts" title="Workouts">
+            <button class="nav-button" type="button" data-page="workouts" aria-label="Food & Body" title="Food & Body">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg>
             </button>
           </nav>
@@ -125,22 +125,7 @@
           </section>
           <section class="page page-workouts" data-view="workouts" aria-label="Workouts" hidden>
             <div class="workout-content">
-              <h1>Workout Schedule</h1>
-              <div class="workout-schedule">
-                <ul class="workout-week" aria-label="Weekly schedule">
-                  <li><span>Mon</span><button type="button" class="workout-day" aria-label="Monday workout" aria-pressed="false"><svg class="workout-icon-pending" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 8.7 8.7 0 1 0 20.5 15Z"/></svg><svg class="workout-icon-complete" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg></button></li>
-                  <li><span>Tue</span><button type="button" class="workout-day" aria-label="Tuesday workout" aria-pressed="false"><svg class="workout-icon-pending" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 8.7 8.7 0 1 0 20.5 15Z"/></svg><svg class="workout-icon-complete" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg></button></li>
-                  <li><span>Wed</span><button type="button" class="workout-day" aria-label="Wednesday workout" aria-pressed="false"><svg class="workout-icon-pending" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 8.7 8.7 0 1 0 20.5 15Z"/></svg><svg class="workout-icon-complete" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg></button></li>
-                  <li><span>Thu</span><button type="button" class="workout-day" aria-label="Thursday workout" aria-pressed="false"><svg class="workout-icon-pending" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 8.7 8.7 0 1 0 20.5 15Z"/></svg><svg class="workout-icon-complete" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg></button></li>
-                  <li><span>Fri</span><button type="button" class="workout-day" aria-label="Friday workout" aria-pressed="false"><svg class="workout-icon-pending" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 8.7 8.7 0 1 0 20.5 15Z"/></svg><svg class="workout-icon-complete" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg></button></li>
-                  <li><span>Sat</span><button type="button" class="workout-day" aria-label="Saturday workout" aria-pressed="false"><svg class="workout-icon-pending" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 8.7 8.7 0 1 0 20.5 15Z"/></svg><svg class="workout-icon-complete" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg></button></li>
-                  <li><span>Sun</span><button type="button" class="workout-day" aria-label="Sunday workout" aria-pressed="false"><svg class="workout-icon-pending" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 8.7 8.7 0 1 0 20.5 15Z"/></svg><svg class="workout-icon-complete" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg></button></li>
-                </ul>
-                <div class="workout-legend">
-                  <span class="is-training"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg> Completed</span>
-                  <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.6 8.6 0 0 1 9 3.5 8.7 8.7 0 1 0 20.5 15Z"/></svg> No workout logged</span>
-                </div>
-              </div>
+              <div id="food-body"></div>
               <h2>Home Workout</h2>
               <ul class="workout-exercises">
                 <li>Push-ups</li>
@@ -226,7 +211,7 @@
       </div>
       <p class="cloud-status" id="cloud-status">Connecting…</p>
       <div id="cloud-signed-out">
-        <p class="cloud-help">Use the same account on your phone and computer to keep finances, budgets, work and debts synchronized.</p>
+        <p class="cloud-help">Use the same account on your phone and computer to keep finances, budgets, work, debts and Food & Body synchronized.</p>
         <form id="cloud-form">
           <label class="field-label" for="cloud-email">Email</label>
           <input class="shift-input" id="cloud-email" type="email" autocomplete="username" required />
@@ -252,7 +237,7 @@
       </form>
       <p class="cloud-message" id="cloud-message" role="status" aria-live="polite"></p>
     </dialog>
-    <script type="module" src="./src/main.js?v=finance-5"></script>
-    <script type="module" src="./src/workouts.js"></script>
+    <script type="module" src="./src/main.js?v=food-body-1"></script>
+    <script type="module" src="./src/workouts.js?v=3"></script>
   </body>
 </html>

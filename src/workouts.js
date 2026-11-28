@@ -1,49 +1,31 @@
-const days = [...document.querySelectorAll(".workout-day")];
-const storagePrefix = "personal-hub.workouts.";
-const temporaryMarks = new Map();
-
-function weekKey() {
-  const monday = new Date();
-  monday.setHours(12, 0, 0, 0);
-  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
-  return [monday.getFullYear(), monday.getMonth() + 1, monday.getDate()].join("-");
+import { queueCloudDiff } from "./cloud.js?v=food-body-1";
+const KEY="personal-hub:food-body:v1";
+const root=document.querySelector("#food-body");
+const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Riga",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(p=>p.type!=="literal").reduce((a,p)=>({...a,[p.type]:p.value}),{});
+const now=today();
+const key=(y,m,d)=>[y,String(m+1).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
+const todayKey=()=>{const t=today();return t.year+"-"+t.month+"-"+t.day;};
+let year=+now.year, month=+now.month-1, selected=todayKey();
+function read(){try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&/^\d{4}-\d{2}-\d{2}:(workout|cooking|weight)$/.test(x.id)&& (x.id.endsWith(":weight")?Number.isFinite(x.value)&&x.value>0:x.value===true)):[]}catch{return []}}
+function save(before,after){try{localStorage.setItem(KEY,JSON.stringify(after));queueCloudDiff(KEY,before,after);return true}catch{alert("Could not save activity. Check device storage.");return false}}
+function migrate(){try{if(localStorage.getItem(KEY+":legacy-imported"))return;const before=read(), map=new Map(before.map(x=>[x.id,x]));for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^personal-hub\.workouts\.(\d{4})-(\d{1,2})-(\d{1,2})\.([0-6])$/.exec(k);if(!m||localStorage.getItem(k)!=="done")continue;const d=new Date(+m[1],+m[2]-1,+m[3]+ +m[4],12),id=key(d.getFullYear(),d.getMonth(),d.getDate())+":workout";if(!map.has(id))map.set(id,{id,value:true})}if(save(before,[...map.values()]))localStorage.setItem(KEY+":legacy-imported","1")}catch{}}
+const icons={workout:'<path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/>',cooking:'<path d="M4 10h16v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 12h2m16 0h2M3 7h18M10 7V4h4v3"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10a4 4 0 0 1 8 0m-4 0 2-3"/>'};
+const icon=(type,pending=false)=>'<svg class="fb-icon '+type+(pending?' pending':'')+'" viewBox="0 0 24 24" aria-hidden="true">'+icons[type]+'</svg>';
+root.innerHTML='<h1>Food &amp; Body</h1><div class="fb-stats"></div><div class="workout-schedule"><div class="fb-nav"><button type="button" data-move="-1" aria-label="Previous month">‹</button><strong id="fb-month"></strong><button type="button" data-move="1" aria-label="Next month">›</button></div><div class="fb-grid"></div><div class="workout-legend">'+['workout','cooking','weight'].map(t=>'<span>'+icon(t)+' '+t[0].toUpperCase()+t.slice(1)+'</span>').join('')+'</div><div class="fb-editor"><h3 id="fb-date"></h3><div class="fb-actions"><button type="button" data-toggle="workout">Workout</button><button type="button" data-toggle="cooking">Cooking</button></div><form class="fb-weight-form"><label for="fb-weight">Weight (kg)</label><input id="fb-weight" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off"><button type="submit">Save</button><button type="button" data-remove>Clear</button></form><p id="fb-error" role="alert"></p></div></div><h2>Weight progress</h2><div class="workout-schedule fb-history"></div>';
+const $=s=>root.querySelector(s);
+function render(keepInput=false){const records=read(), map=new Map(records.map(x=>[x.id,x.value])), prefix=key(year,month,1).slice(0,7),weights=records.filter(x=>x.id.endsWith(":weight")).sort((a,b)=>a.id.localeCompare(b.id)),last=weights.at(-1),first=weights[0];const count=t=>records.filter(x=>x.id.startsWith(prefix)&&x.id.endsWith(":"+t)).length;
+$(".fb-stats").innerHTML=[["Weight",last?last.value.toFixed(1)+" kg":"—"],["Workouts",count("workout")],["Cooking",count("cooking")]].map(([label,value])=>'<div><small>'+label+'</small><strong>'+value+'</strong></div>').join("");
+$("#fb-month").textContent=new Intl.DateTimeFormat("en",{month:"long",year:"numeric"}).format(new Date(year,month,1,12));
+let html=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<span class="fb-weekday">'+d+'</span>').join("");
+html+='<span></span>'.repeat((new Date(year,month,1).getDay()+6)%7);
+for(let d=1;d<=new Date(year,month+1,0).getDate();d++){const date=key(year,month,d);const marks=["workout","cooking","weight"].map(t=>map.has(date+":"+t)?icon(t):t==="weight"&&new Date(year,month,d).getDay()===0?icon(t,true):"").join("");html+='<button type="button" class="fb-day" data-date="'+date+'" aria-label="'+date+'" aria-pressed="'+(date===selected)+'" '+(date===todayKey()?'aria-current="date"':'')+'><span>'+d+'</span><span class="fb-marks">'+marks+'</span></button>'}
+$(".fb-grid").innerHTML=html;
+$("#fb-date").textContent=new Intl.DateTimeFormat("en",{day:"numeric",month:"long",year:"numeric"}).format(new Date(selected+"T12:00:00"));
+for(const t of ["workout","cooking"]){const b=$('[data-toggle="'+t+'"]'),active=map.has(selected+":"+t);b.setAttribute("aria-pressed",String(active));b.innerHTML=icon(t,!active)+ (t==="workout"?"Workout":"Cooking")+(active?" ✓":"")}
+if(!keepInput)$("#fb-weight").value=map.get(selected+":weight")??"";
+const h=$(".fb-history");if(!last){h.textContent="No weigh-ins recorded yet.";return}const change=last.value-first.value;const min=Math.min(...weights.map(x=>x.value))-.5,max=Math.max(...weights.map(x=>x.value))+.5;const start=Date.parse(first.id.slice(0,10)),end=Date.parse(last.id.slice(0,10));const pts=weights.map(x=>[end===start?160:35+(Date.parse(x.id.slice(0,10))-start)/(end-start)*250,15+(max-x.value)/(max-min)*110]);h.innerHTML='<div class="fb-weight-summary"><strong>'+last.value.toFixed(1)+' kg</strong><span>'+(change>0?"+":"")+change.toFixed(1)+' kg since first entry</span></div><svg viewBox="0 0 320 140" class="fb-chart" role="img" aria-label="Weight history"><path d="M35 15V125H285" stroke="#555" fill="none"/><polyline points="'+pts.map(p=>p.join(",")).join(" ")+'" stroke="#60a5fa" stroke-width="2" fill="none"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#60a5fa"/>').join("")+'<text x="2" y="15" fill="currentColor" font-size="9">'+max.toFixed(1)+'</text><text x="2" y="125" fill="currentColor" font-size="9">'+min.toFixed(1)+'</text></svg><div class="fb-weight-dates"><span>'+first.id.slice(0,10)+'</span><span>'+last.id.slice(0,10)+'</span></div><details><summary>Weight history ('+weights.length+')</summary>'+weights.slice().reverse().map(x=>'<div class="fb-history-row"><span>'+x.id.slice(0,10)+'</span><strong>'+x.value.toFixed(1)+' kg</strong></div>').join("")+'</details>';
 }
-
-function readMark(key) {
-  if (temporaryMarks.has(key)) return temporaryMarks.get(key);
-  try {
-    return localStorage.getItem(key) === "done";
-  } catch {
-    return false;
-  }
-}
-
-function renderWeek() {
-  const week = weekKey();
-  days.forEach((day, index) => {
-    day.setAttribute("aria-pressed", String(readMark(storagePrefix + week + "." + index)));
-  });
-}
-
-days.forEach((day, index) => {
-  day.addEventListener("click", () => {
-    const key = storagePrefix + weekKey() + "." + index;
-    const completed = !readMark(key);
-    try {
-      if (completed) localStorage.setItem(key, "done");
-      else localStorage.removeItem(key);
-      temporaryMarks.delete(key);
-    } catch {
-      temporaryMarks.set(key, completed);
-    }
-    renderWeek();
-  });
-});
-
-document.querySelector('[data-page="workouts"]').addEventListener("click", renderWeek);
-window.addEventListener("pageshow", renderWeek);
-window.addEventListener("storage", renderWeek);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) renderWeek();
-});
-renderWeek();
+function edit(type,value){const before=read(),id=selected+":"+type,after=before.filter(x=>x.id!==id);if(value!==null)after.push({id,value});if(save(before,after))render()}
+root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.move){const d=new Date(year,month+Number(b.dataset.move),1);year=d.getFullYear();month=d.getMonth();selected=key(year,month,1);render()}else if(b.dataset.date){selected=b.dataset.date;render()}else if(b.dataset.toggle){const t=b.dataset.toggle;edit(t,read().some(x=>x.id===selected+":"+t)?null:true)}else if(b.hasAttribute("data-remove")){edit("weight",null)}});
+$(".fb-weight-form").addEventListener("submit",e=>{e.preventDefault();const raw=$("#fb-weight").value.trim().replace(",",".");const v=Number(raw);if(!/^\d+(\.\d{1,2})?$/.test(raw)||!Number.isFinite(v)||v<=0||v>500){$("#fb-error").textContent="Enter a valid weight (0–500 kg).";return}$("#fb-error").textContent="";edit("weight",Math.round(v*10)/10)});
+migrate();render();window.addEventListener("food-body-sync",()=>render(document.activeElement===$("#fb-weight")));window.addEventListener("storage",e=>{if(e.key===KEY)render(document.activeElement===$("#fb-weight"))});

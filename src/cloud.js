@@ -8,7 +8,8 @@ const SOURCES = {
   work_shifts: "personal-hub:work-shifts:v1",
   salary_payments: "personal-hub:salary-payments:v1",
   debts: "personal-hub:debts:v1",
-  finances: "personal-hub:finances:v1"
+  finances: "personal-hub:finances:v1",
+  food_body: "personal-hub:food-body:v1"
 };
 const OP_QUEUE = "personal-hub:pending-cloud-ops:v1";
 let client, user, busy = false, importing = false, hasStarted = false;
@@ -100,6 +101,7 @@ async function reconcile() {
   if (pending().length) return;
   for (const collection of Object.keys(SOURCES)) set(SOURCES[collection], merged[collection]);
   onRecordsChanged();
+  window.dispatchEvent(new Event("food-body-sync"));
   status("Synced");
 }
 export async function synchronize() {
