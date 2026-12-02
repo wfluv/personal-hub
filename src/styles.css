@@ -4,15 +4,15 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --background: #101112;
-  --sidebar: #0d0f10;
-  --surface: #17191b;
-  --surface-raised: #1c1f21;
-  --text: #eeeeec;
-  --muted: #85898b;
-  --subtle: #5d6264;
-  --border: #292d2f;
-  --hover: #202426;
+  --background: #293642;
+  --sidebar: #23313d;
+  --surface: #354553;
+  --surface-raised: #3e4f5d;
+  --text: #f3f1e9;
+  --muted: #bbc7cf;
+  --subtle: #9aaab6;
+  --border: #465867;
+  --hover: #425766;
   --section-width: 1080px;
   --card-radius: 14px;
   --card-padding: 20px;
@@ -90,14 +90,14 @@ button { font: inherit; }
 .nav-button:hover { color: var(--text); background: var(--hover); }
 [data-page="finances"], .page-finances, [data-accent="finances"] {
   --accent: #87cba5;
-  --accent-surface: #1d3028;
+  --accent-surface: #253f3b;
 }
 [data-page="work"], .page-work {
   --accent: #8dbffc;
-  --accent-surface: #1e2c3c;
+  --accent-surface: #304a62;
 }
-[data-page="debts"] { --accent: #edbe79; --accent-surface: #33291e; }
-[data-page="workouts"] { --accent: #7bd1ca; --accent-surface: #1c302f; }
+[data-page="debts"] { --accent: #edbe79; --accent-surface: #483b2d; }
+[data-page="workouts"] { --accent: #7bd1ca; --accent-surface: #294745; }
 
 .nav-button.is-active { color: var(--accent); background: var(--accent-surface); }
 
@@ -123,13 +123,13 @@ button { font: inherit; }
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--accent-surface);
-  color: var(--accent);
+  background: var(--accent);
+  color: #172633;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
-.section-action:hover { border-color: var(--accent); }
+.section-action:hover { filter: brightness(1.09); }
 
 .section-action:focus-visible,
 .page-work .calendar-day:focus-visible,
@@ -156,7 +156,15 @@ button { font: inherit; }
   min-width: 0;
   min-height: 0;
   padding: 48px 54px;
+  background-image: linear-gradient(90deg, #29364280, transparent 56%), var(--section-pattern, none);
+  background-size: 100% 100%, 370px 263px;
+  background-repeat: no-repeat, repeat;
 }
+
+.main-content:has(.page-finances:not([hidden])) { --section-pattern: url("./patterns/finances.svg"); }
+.main-content:has(.page-work:not([hidden])) { --section-pattern: url("./patterns/work.svg"); }
+.main-content:has(.page-debts:not([hidden])) { --section-pattern: url("./patterns/debts.svg"); }
+.main-content:has(.page-workouts:not([hidden])) { --section-pattern: url("./patterns/body.svg"); }
 
 .page { min-height: calc(100vh - 96px); }
 .page[hidden] { display: none; }
@@ -272,7 +280,7 @@ button { font: inherit; }
 @media (max-width: 600px) {
   .sidebar { flex-basis: 62px; padding-top: 20px; }
   .nav-button { width: 38px; height: 38px; }
-  .main-content { padding: 34px 24px; }
+  .main-content { padding: 34px 24px; background-size: 100% 100%, 296px 210px; }
   .page { min-height: calc(100vh - 68px); }
   .balance-control { gap: 11px; }
   .balance-amount { font-size: 29px; }
@@ -343,7 +351,7 @@ button { font: inherit; }
   border: 1px solid #f3f3f2;
   border-radius: 50%;
 }
-.calendar-day.is-outside { color: #55595b; }
+.calendar-day.is-outside { color: #a2b1bc; }
 @media (max-width: 600px) {
   .calendar-header { margin-bottom: 30px; }
   .calendar-day { min-height: 42px; font-size: 12px; }
@@ -363,22 +371,22 @@ button { font: inherit; }
 .work-stat-line strong { color: #f4f4f4; font-size: 27px; line-height: 1; font-weight: 450; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
 .work-stat-line strong small { color: #8f9395; font-size: 13px; letter-spacing: 0; }
 .hourly-rate { font-size: 11px; color: #8b9093; white-space: nowrap; }
-.work-stat-caption { margin: 1px 0 0; color: #656a6c; font-size: 10px; }
+.work-stat-caption { margin: 1px 0 0; color: var(--muted); font-size: 10px; }
 .calendar-day { position: relative; border-radius: 9px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 3px; align-items: center; justify-content: center; }
 .calendar-day:hover { background: var(--hover); }
-.calendar-day.is-outside { color: #55595b; }
+.calendar-day.is-outside { color: #a2b1bc; }
 .calendar-shifts { min-height: 12px; display: flex; justify-content: center; gap: 3px; }
 .shift-briefcase { display: inline-flex; width: 13px; height: 12px; }
 .shift-briefcase svg { width: 13px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .shift-briefcase.primary { color: #49bb81; }
 .shift-briefcase.taltap { color: #5c9bff; }
-.shift-dialog { width: min(92vw, 340px); padding: 22px; background: #1b1e20; color: #f3f3f3; border: 1px solid #383d3f; border-radius: 14px; box-shadow: 0 20px 80px #0009; }
+.shift-dialog { width: min(92vw, 340px); padding: 22px; background: var(--surface); color: #f3f3f3; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 80px #0009; }
 .shift-dialog::backdrop { background: #0009; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .dialog-heading h2 { font-size: 17px; font-weight: 500; margin: 0; }
 .dialog-close { background: transparent; color: #999; border: 0; font-size: 25px; cursor: pointer; }
 .field-label { display: block; color: #a6aaac; font-size: 12px; margin: 12px 0 7px; }
-.shift-input { width: 100%; min-height: 40px; background: #121415; border: 1px solid #363a3c; border-radius: 8px; padding: 8px 10px; color: #f4f4f4; font: inherit; font-size: 13px; color-scheme: dark; }
+.shift-input { width: 100%; min-height: 40px; background: var(--background); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: #f4f4f4; font: inherit; font-size: 13px; color-scheme: dark; }
 .shift-input:focus { outline: 1px solid #a4a8aa; }
 .shift-submit { margin-top: 22px; width: 100%; height: 42px; border: 0; border-radius: 8px; background: #f0f0ef; color: #151718; font-size: 13px; font-weight: 600; cursor: pointer; }
 .shift-submit:hover { background: white; }
@@ -395,7 +403,7 @@ button { font: inherit; }
 .text-action { width: fit-content; border: 0; padding: 10px 0 0; background: transparent; color: #aab0b3; font-size: 11px; cursor: pointer; }
 .text-action:hover { color: #fff; }
 .day-entries { display: grid; gap: 8px; }
-.day-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: #121516; border: 1px solid #313638; border-radius: 8px; }
+.day-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--background); border: 1px solid #313638; border-radius: 8px; }
 .day-entry-info { display: grid; gap: 5px; font-size: 12px; }
 .day-entry-info small { color: #8d9294; font-size: 11px; }
 .day-entry-actions { display: flex; align-items: center; gap: 7px; }
@@ -423,10 +431,10 @@ button { font: inherit; }
 
 /* Cloud sync — unobtrusive navigation control */
 .sidebar { flex-direction: column; justify-content: flex-start; align-items: center; }
-.cloud-access { margin-top: auto; display: grid; place-items: center; position: relative; width: 42px; height: 42px; border: 0; border-radius: 11px; background: transparent; color: #85898b; cursor: pointer; }
+.cloud-access { margin-top: auto; display: grid; place-items: center; position: relative; width: 42px; height: 42px; border: 0; border-radius: 11px; background: transparent; color: #bbc7cf; cursor: pointer; }
 .cloud-access:hover { background: var(--hover); color: #eee; }
 .cloud-access svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.cloud-indicator { position: absolute; right: 6px; bottom: 6px; width: 7px; height: 7px; border-radius: 50%; background: #62676a; border: 1px solid #0d0f10; }
+.cloud-indicator { position: absolute; right: 6px; bottom: 6px; width: 7px; height: 7px; border-radius: 50%; background: #62676a; border: 1px solid #23313d; }
 .cloud-indicator.connected { background: #49bb81; }
 .cloud-indicator.error { background: #dc8a67; }
 .cloud-dialog { width: min(92vw, 365px); }
@@ -448,20 +456,20 @@ button { font: inherit; }
 .debt-grand-total { color: #f1f2f1; font-size: clamp(32px, 4.5vw, 44px); font-weight: 450; letter-spacing: -.055em; margin-top: 10px; font-variant-numeric: tabular-nums; }
 .debt-monthly-summary { display: flex; align-items: baseline; gap: 12px; margin-top: 13px; font-size: 12px; color: #8d9294; }
 .debt-monthly-summary strong { font-size: 13px; color: #d4d7d6; font-weight: 500; font-variant-numeric: tabular-nums; }
-.debt-add-button { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; background: #25292b; border: 1px solid #363b3d; border-radius: 10px; color: #f0f1f0; font-size: 25px; font-weight: 300; cursor: pointer; }
-.debt-add-button:hover { background: #303638; }
-.debts-list { display: grid; }
-.debt-card { display: grid; gap: 17px; padding: 26px 0 24px; width: 100%; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.debt-card:hover .debt-card-title { color: #a5d0b6; }
+.debt-add-button { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: #f0f1f0; font-size: 25px; font-weight: 300; cursor: pointer; }
+.debt-add-button:hover { background: var(--surface-raised); }
+.debts-list { display: grid; gap: 12px; }
+.debt-card { display: grid; gap: 17px; padding: var(--card-padding); width: 100%; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--surface); color: inherit; text-align: left; cursor: pointer; }
+.debt-card:hover .debt-card-title { color: #edbe79; }
 .debt-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .debt-name-group { display: grid; gap: 5px; }
 .debt-card-title { font-size: 15px; font-weight: 500; color: #ebedeb; transition: color 150ms ease; overflow-wrap: anywhere; }
-.debt-type-label { font-size: 10px; color: #6f7678; }
+.debt-type-label { font-size: 10px; color: var(--subtle); }
 .debt-progress-values { color: #a9afb1; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.debt-progress-track { background: #303536; border-radius: 10px; height: 5px; overflow: hidden; }
-.debt-progress-fill { background: #77aa92; height: 100%; border-radius: inherit; transition: width 180ms ease; }
-.debt-card-bottom { display: flex; justify-content: space-between; gap: 12px; color: #8e9597; font-size: 12px; font-variant-numeric: tabular-nums; }
-.debts-empty { color: #7d8385; font-size: 13px; padding-top: 34px; }
+.debt-progress-track { background: #4a5d69; border-radius: 10px; height: 5px; overflow: hidden; }
+.debt-progress-fill { background: #edbe79; height: 100%; border-radius: inherit; transition: width 180ms ease; }
+.debt-card-bottom { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.debts-empty { color: var(--muted); font-size: 13px; padding-top: 34px; }
 .debts-empty[hidden] { display: none; }
 .debt-dialog { width: min(92vw, 385px); }
 .debt-form-error { color: #e4a3a0; font-size: 12px; min-height: 1em; line-height: 1.5; margin: 9px 0 0; }
@@ -469,7 +477,7 @@ button { font: inherit; }
 .debt-detail-info strong { color: #e2e4e3; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
 .debt-history-title { margin: 23px 0 9px; font-size: 12px; font-weight: 550; }
 .debt-history-empty { color: #82898a; font-size: 12px; }
-.debt-history-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #292d2f; }
+.debt-history-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #465867; }
 .debt-history-info { display: grid; gap: 5px; }
 .debt-history-info strong { font-size: 13px; font-weight: 500; color: #e8ebea; }
 .debt-history-info small { font-size: 11px; color: #81898a; }
@@ -480,7 +488,7 @@ button { font: inherit; }
 .debt-detail-actions .cloud-secondary { margin-top: 10px; }
 @media (max-width: 600px) {
   .debts-top { padding-bottom: 24px; }
-  .debt-card { padding: 23px 0; gap: 15px; }
+  .debt-card { padding: 16px; gap: 15px; }
   .debt-card-top { flex-wrap: wrap; }
   .debt-progress-values { font-size: 11px; }
   .debt-card-bottom { font-size: 11px; }
@@ -504,7 +512,7 @@ button { font: inherit; }
 .budget-edit { margin-left: auto; color: var(--subtle); }
 .budget-island-amount { margin-top: 30px; font-size: clamp(25px,2.5vw,32px); font-weight: 450; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .budget-island-limit { margin-top: 6px; color: var(--muted); font-size: 12px; }
-.budget-track { display: block; height: 4px; margin-top: 25px; background: #2d3331; border-radius: 8px; overflow: hidden; }
+.budget-track { display: block; height: 4px; margin-top: 25px; background: #4a5d69; border-radius: 8px; overflow: hidden; }
 .budget-track > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .budget-island-remaining { margin-top: 12px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .budget-island.is-over .budget-track > span { background: #ce8e88; }
