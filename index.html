@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
     <link rel="stylesheet" href="./src/styles.css?v=mobile-nav-1" />
     <link rel="stylesheet" href="./src/workouts.css?v=shared-calendar-1" />
-    <link rel="stylesheet" href="./src/nutrition.css?v=meals-1" />
+    <link rel="stylesheet" href="./src/nutrition.css?v=meal-list-1" />
   </head>
   <body>
     <div id="app">
@@ -150,8 +150,6 @@
           </section>
           <section class="page page-nutrition" data-view="nutrition" aria-label="Nutrition" hidden>
             <header class="section-header"><h1>Nutrition</h1></header>
-            <p id="nutrition-status" role="status">Sign in to sync your products and meals.</p>
-            <button class="cloud-secondary" id="nutrition-sign-in" type="button" hidden>Open Cloud sync</button>
             <div class="nutrition-content" id="nutrition-content" hidden>
               <section id="nutrition-overview" aria-label="Daily meals">
                 <header class="nutrition-heading nutrition-day-heading">
@@ -166,7 +164,7 @@
                   <button class="nutrition-button" id="nutrition-catalog-link" type="button">Products</button>
                 </header>
                 <p class="nutrition-day-total">Eaten <strong id="nutrition-day-total"></strong></p>
-                <div class="nutrition-grid" id="nutrition-day-meals"></div>
+                <div class="nutrition-day-meals" id="nutrition-day-meals"></div>
               </section>
               <section id="nutrition-catalog" aria-labelledby="nutrition-catalog-title" hidden>
                 <button class="nutrition-back" id="nutrition-catalog-back" type="button">‹ Back</button>
@@ -191,6 +189,7 @@
                 <p id="nutrition-action-error" role="alert"></p>
               </section>
             </div>
+            <p id="nutrition-status" role="status"></p>
           </section>
         </main>
       </div>
@@ -317,7 +316,7 @@
       </form>
     </dialog>
     <script type="module" src="./src/main.js?v=mobile-nav-1"></script>
-    <script type="module" src="./src/nutrition.js?v=meals-1"></script>
+    <script type="module" src="./src/nutrition.js?v=meal-list-1"></script>
     <script type="module" src="./src/workouts.js?v=nutrition-1"></script>
   </body>
 </html>

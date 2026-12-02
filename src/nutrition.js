@@ -75,9 +75,11 @@ function renderOverview(workspace) {
     });
     card.className = "nutrition-meal-card";
     card.dataset.meal = kind;
-    card.append(element("strong", name),
+    const heading = element("span", "", "nutrition-meal-heading");
+    heading.append(element("strong", name),
       element("small", meal.eaten ? "Eaten" : planned ? "Planned" : "Empty", meal.eaten ? "nutrition-eaten" : ""));
-    if (planned) card.append(element("span", compactTotals(mealTotals(workspace, meal))));
+    card.append(heading);
+    if (planned) card.append(element("span", compactTotals(mealTotals(workspace, meal)), "nutrition-meal-totals"));
     meals.append(card);
   }
 }
@@ -177,7 +179,6 @@ function renderCart(workspace, meal) {
 
 function render() {
   byId("content").hidden = !row;
-  byId("sign-in").hidden = !!account;
   for (const name of ["overview", "catalog", "builder"]) byId(name).hidden = name !== screen;
   if (!row) {
     for (const name of ["products", "picker", "meal", "totals", "day-meals"]) byId(name).replaceChildren();
@@ -235,10 +236,14 @@ async function refresh(force = false) {
     if (cart.open) cart.close();
     screen = "overview";
     date.value = today();
-    status.textContent = account ? "Loading Nutrition…" : "Sign in to sync your products and meals.";
+    status.textContent = account ? "Loading Nutrition…" : "";
     render();
   }
-  if (!user || loading || writing || (page.hidden && !force)) return;
+  if (!user) {
+    status.textContent = "Sign in using the cloud icon in the navigation.";
+    return;
+  }
+  if (loading || writing || (page.hidden && !force)) return;
   const previousRow = row;
   loading = true;
   try {
@@ -429,7 +434,6 @@ cart.addEventListener("cancel", (event) => { if (writing) event.preventDefault()
 byId("add").addEventListener("click", () => productDialog());
 byId("close").addEventListener("click", () => { if (!writing) dialog.close(); });
 dialog.addEventListener("cancel", (event) => { if (writing) event.preventDefault(); });
-byId("sign-in").addEventListener("click", () => document.getElementById("cloud-access").click());
 byId("eaten").addEventListener("click", async () => {
   const day = date.value;
   const kind = mealKind;
