@@ -1,4 +1,4 @@
-import { queueCloudDiff } from "./cloud.js?v=food-body-1";
+import { queueCloudDiff } from "./cloud.js?v=nutrition-1";
 const KEY="personal-hub:food-body:v1";
 const root=document.querySelector("#food-body");
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Riga",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(p=>p.type!=="literal").reduce((a,p)=>({...a,[p.type]:p.value}),{});

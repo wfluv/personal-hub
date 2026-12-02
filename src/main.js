@@ -1,6 +1,6 @@
-import { initFinance, refreshFinance } from "./finance.js?v=food-body-1";
-import { initDebts, refreshDebts } from "./debts.js?v=food-body-1";
-import { initializeCloud, queueCloudDiff, synchronize, signIn, signUp, signOut, sendPasswordReset, updatePassword } from "./cloud.js?v=food-body-1";
+import { initFinance, refreshFinance } from "./finance.js?v=nutrition-1";
+import { initDebts, refreshDebts } from "./debts.js?v=nutrition-1";
+import { initializeCloud, queueCloudDiff, synchronize, signIn, signUp, signOut, sendPasswordReset, updatePassword } from "./cloud.js?v=nutrition-1";
 const root = document.querySelector("#app");
 
 if (!root) {
@@ -381,11 +381,13 @@ function showCloudStatus(message) {
   cloudIndicator.classList.toggle("error", /error|unavailable|offline/i.test(message));
 }
 function cloudUserChanged(person) {
+  window.dispatchEvent(new Event("hub-cloud-session"));
   $("#cloud-signed-out").hidden = !!person;
   $("#cloud-signed-in").hidden = !person;
   $("#cloud-current-email").textContent = person?.email || "";
 }
 function cloudRecordsChanged() {
+  window.dispatchEvent(new Event("food-body-sync"));
   shifts = readArray(shiftStorageKey).filter((s) =>
     s && validDay(s.date) && ["main", "taltap"].includes(s.type) &&
     Number.isFinite(s.hours) && s.hours > 0 && s.hours <= 24);

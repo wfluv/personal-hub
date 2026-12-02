@@ -1,0 +1,55 @@
+[data-page="nutrition"], .page-nutrition, .nutrition-dialog {
+  --accent: #e8ba86;
+  --accent-surface: #493d32;
+}
+.nutrition-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  max-width: 1000px;
+}
+.nutrition-layout[hidden] { display: none; }
+.nutrition-panel {
+  background: var(--surface, #25313b);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(12px, 3vw, 22px);
+  min-width: 0;
+}
+.nutrition-heading, .nutrition-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.nutrition-heading h2 { margin: 0; font-size: 19px; }
+.nutrition-heading input { width: auto; max-width: 100%; }
+.nutrition-list { display: grid; gap: 8px; margin-block: 14px; }
+.nutrition-row {
+  padding: 10px;
+  background: var(--background);
+  border-radius: 10px;
+}
+.nutrition-product { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nutrition-row img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
+.nutrition-row small { display: block; margin-top: 4px; color: var(--muted, #aeb8bf); }
+.nutrition-actions { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.nutrition-actions button, .nutrition-row > button {
+  min-height: 36px;
+  background: var(--surface, #25313b);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.nutrition-total { color: var(--accent); margin-bottom: 8px; }
+#nutrition-totals details { margin-bottom: 12px; }
+.nutrition-dialog input[type="file"] { padding-inline: 5px; }
+@media (max-width: 760px) {
+  .nutrition-layout { grid-template-columns: 1fr; }
+  .nutrition-panel:last-child { grid-row: 1; }
+}

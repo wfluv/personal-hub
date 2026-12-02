@@ -1,4 +1,4 @@
-import { queueCloudDiff } from './cloud.js?v=food-body-1';
+import { queueCloudDiff } from './cloud.js?v=nutrition-1';
 import { FINANCE_KEY, LEGACY_KEY, ACCOUNTS, toCents, validDate, validRecord, migrateLegacy, accountBalance, categoryTotals } from './finance-model.js?v=finance-3';
 const categories = [
   ['groceries', 'Groceries', '<path d="M3 4h2l2 12h11l3-9H6M9 20h.01M17 20h.01"/>'],

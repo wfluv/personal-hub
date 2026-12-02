@@ -101,7 +101,6 @@ async function reconcile() {
   if (pending().length) return;
   for (const collection of Object.keys(SOURCES)) set(SOURCES[collection], merged[collection]);
   onRecordsChanged();
-  window.dispatchEvent(new Event("food-body-sync"));
   status("Synced");
 }
 export async function synchronize() {
@@ -113,6 +112,10 @@ export async function synchronize() {
   } catch (error) { status("Offline — changes kept locally"); }
   finally { busy = false; }
 }
+export function cloudSession() {
+  return { client, user };
+}
+
 export async function initializeCloud({ onChange, onStatus, onUser, onRecovery }) {
   if (hasStarted) return;
   hasStarted = true;
