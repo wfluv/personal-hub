@@ -8,7 +8,7 @@
     <title>Personal Hub</title>
     <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
-    <link rel="stylesheet" href="./src/styles.css?v=finance-3" />
+    <link rel="stylesheet" href="./src/styles.css?v=section-accents-1" />
     <link rel="stylesheet" href="./src/workouts.css?v=3" />
   </head>
   <body>
@@ -37,6 +37,10 @@
 
         <main class="main-content">
           <section class="page page-finances" data-view="finances" aria-label="Finances">
+            <header class="section-header">
+              <h1>Finances</h1>
+              <button class="section-action" id="add-income" type="button">+ Add income</button>
+            </header>
             <div class="balance-wrap">
               <div class="balance-control">
                 <button class="allocation-trigger" type="button" aria-label="Show account balances" aria-expanded="false" aria-controls="allocation-popover">
@@ -48,20 +52,24 @@
               <section class="allocation-popover" id="allocation-popover" aria-label="Account balances" hidden>
                 <div class="popover-heading">Accounts</div>
                 <div class="allocation-list" id="finance-allocation"></div>
-                <div class="allocation-actions"><button id="add-income" type="button">+ Add income</button><button id="set-balances" type="button">Set current balances</button></div>
+                <div class="allocation-actions"><button id="set-balances" type="button">Set current balances</button></div>
               </section>
             </div>
             <div class="budget-section">
-              <header class="budget-heading"><h1>Monthly budgets</h1><input id="budget-month" type="month" aria-label="Budget month" required /></header>
+              <header class="budget-heading"><h2>Monthly budgets</h2><input id="budget-month" type="month" aria-label="Budget month" required /></header>
               <div class="budget-islands" id="finance-budgets"></div>
               <p class="debt-form-error" id="finance-error" role="alert"></p>
             </div>
           </section>
 
           <section class="page page-work" data-view="work" aria-label="Work" hidden>
+            <header class="section-header">
+              <h1>Work</h1>
+              <button class="section-action" id="add-shift" type="button">+ Add shift</button>
+            </header>
             <div class="work-layout"><div class="work-calendar" aria-label="Work calendar">
               <header class="calendar-header">
-                <h1 class="calendar-title" id="calendar-month"></h1>
+                <h2 class="calendar-title" id="calendar-month"></h2>
                 <div class="calendar-controls">
                   <button type="button" class="calendar-nav" id="calendar-prev" aria-label="Previous month">‹</button>
                   <button type="button" class="calendar-nav" id="calendar-next" aria-label="Next month">›</button>
@@ -73,7 +81,6 @@
               <div class="calendar-days" id="calendar-days" role="grid" aria-labelledby="calendar-month"></div>
             </div>
             <aside class="work-aside">
-              <button class="add-shift-button" id="add-shift" type="button"><span class="add-shift-plus" aria-hidden="true">+</span> Add shift</button>
               <div class="work-stat"><div class="work-stat-name"><span class="work-dot primary"></span> Main work</div><div class="work-stat-line"><strong id="main-hours">0 <small>h</small></strong><span class="hourly-rate" id="main-rate">— €/h</span></div><div class="earnings-line"><span>Received for month</span><span id="main-pay">—</span></div><button class="text-action" id="add-payment" type="button">+ Record salary</button></div>
               <div class="work-stat"><div class="work-stat-name"><span class="work-dot taltap"></span> TalTap</div><div class="work-stat-line"><strong id="taltap-hours">0 <small>h</small></strong><span class="hourly-rate" id="taltap-rate">— €/h</span></div><div class="earnings-line"><span>Received</span><span id="taltap-pay">—</span></div></div>
               <p class="work-stat-caption">Hours for the displayed month</p>
@@ -137,7 +144,7 @@
         </main>
       </div>
     </div>
-    <dialog class="shift-dialog" id="income-dialog" aria-labelledby="income-title">
+    <dialog class="shift-dialog" data-accent="finances" id="income-dialog" aria-labelledby="income-title">
       <form id="income-form">
         <div class="dialog-heading"><h2 id="income-title">Add income</h2><button class="dialog-close" id="income-close" type="button" aria-label="Close">×</button></div>
         <label class="field-label" for="income-amount" id="income-amount-label">Amount received (€)</label>
@@ -149,7 +156,7 @@
         <p class="debt-form-error" id="income-error" role="alert"></p>
       </form>
     </dialog>
-    <dialog class="shift-dialog" id="budget-dialog" aria-labelledby="budget-title">
+    <dialog class="shift-dialog" data-accent="finances" id="budget-dialog" aria-labelledby="budget-title">
       <form id="budget-form">
         <div class="dialog-heading"><h2 id="budget-title">Budget</h2><button class="dialog-close" id="budget-close" type="button" aria-label="Close">×</button></div>
         <p class="budget-dialog-period" id="budget-period"></p>
