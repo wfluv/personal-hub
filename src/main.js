@@ -7,12 +7,20 @@ if (!root) {
   throw new Error("Personal Hub app root was not found.");
 }
 
-const navigationButtons = [...document.querySelectorAll("[data-page]")];
+const navigation = document.querySelector(".navigation");
+const navigationButtons = [...navigation.querySelectorAll("[data-page]")];
+const mainContent = document.querySelector(".main-content");
+const mobileNavigation = window.matchMedia("(max-width: 600px), (max-width: 950px) and (hover: none) and (pointer: coarse)");
 const pages = [...document.querySelectorAll("[data-view]")];
 const allocationTrigger = document.querySelector(".allocation-trigger");
 const allocationPopover = document.querySelector("#allocation-popover");
 
-function showPage(pageName) {
+function showPage(button, index) {
+  const pageName = button.dataset.page;
+  const isNewPage = !button.classList.contains("is-active");
+  navigation.style.setProperty("--active-tab", index);
+  if (isNewPage && mobileNavigation.matches) mainContent.scrollTop = 0;
+
   pages.forEach((page) => {
     page.hidden = page.dataset.view !== pageName;
   });
@@ -41,8 +49,8 @@ function closeAllocation() {
   allocationTrigger.setAttribute("aria-expanded", "false");
 }
 
-navigationButtons.forEach((button) => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
+navigationButtons.forEach((button, index) => {
+  button.addEventListener("click", () => showPage(button, index));
 });
 
 allocationTrigger.addEventListener("click", openAllocation);
