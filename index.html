@@ -8,8 +8,8 @@
     <title>Personal Hub</title>
     <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
-    <link rel="stylesheet" href="./src/styles.css?v=slate-1" />
-    <link rel="stylesheet" href="./src/workouts.css?v=slate-1" />
+    <link rel="stylesheet" href="./src/styles.css?v=shared-calendar-1" />
+    <link rel="stylesheet" href="./src/workouts.css?v=shared-calendar-1" />
   </head>
   <body>
     <div id="app">
@@ -69,11 +69,9 @@
             </header>
             <div class="work-layout"><div class="work-calendar" aria-label="Work calendar">
               <header class="calendar-header">
+                <button type="button" id="calendar-prev" aria-label="Previous month">‹</button>
                 <h2 class="calendar-title" id="calendar-month"></h2>
-                <div class="calendar-controls">
-                  <button type="button" class="calendar-nav" id="calendar-prev" aria-label="Previous month">‹</button>
-                  <button type="button" class="calendar-nav" id="calendar-next" aria-label="Next month">›</button>
-                </div>
+                <button type="button" id="calendar-next" aria-label="Next month">›</button>
               </header>
               <div class="calendar-weekdays" aria-hidden="true">
                 <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
@@ -244,7 +242,7 @@
       </form>
       <p class="cloud-message" id="cloud-message" role="status" aria-live="polite"></p>
     </dialog>
-    <script type="module" src="./src/main.js?v=food-body-1"></script>
+    <script type="module" src="./src/main.js?v=shared-calendar-1"></script>
     <script type="module" src="./src/workouts.js?v=3"></script>
   </body>
 </html>

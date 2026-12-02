@@ -287,76 +287,64 @@ button { font: inherit; }
   .allocation-popover { width: 238px; }
 }
 
-/* Work calendar — Monday-first, quiet monochrome design */
-.work-calendar {
-  width: min(100%, 660px);
-  color: #f3f3f2;
-}
-.calendar-header {
+/* Month calendars */
+.calendar-header, .fb-nav {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 38px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
 }
-.calendar-title {
+.calendar-title, .fb-nav strong {
   margin: 0;
-  font-size: clamp(22px, 3vw, 29px);
-  font-weight: 450;
-  letter-spacing: -0.045em;
-}
-.calendar-controls { display: flex; gap: 5px; }
-.calendar-nav {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #eaeaea;
-  font-size: 28px;
-  font-weight: 300;
-  cursor: pointer;
-}
-.calendar-nav:hover { background: var(--hover); }
-.calendar-nav:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
-.calendar-weekdays,
-.calendar-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  font-size: clamp(13px, 2.5vw, 16px);
+  font-weight: 700;
   text-align: center;
 }
-.calendar-weekdays {
-  margin-bottom: 16px;
-  color: #a4a4a4;
-  font-size: 11px;
-  letter-spacing: 0.02em;
+.calendar-header button, .fb-nav button {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: inherit;
+  padding: 9px 12px;
+  cursor: pointer;
 }
-.calendar-days { row-gap: 10px; }
-.calendar-day {
+.calendar-header button:hover, .fb-nav button:hover { background: var(--hover); }
+
+.calendar-weekdays, .calendar-days, .fb-grid {
   display: grid;
-  place-items: center;
-  min-height: 60px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.calendar-weekdays span, .fb-weekday {
+  text-align: center;
+  color: var(--muted);
+  font-size: clamp(10px, 2vw, 13px);
+  padding-bottom: 5px;
+}
+.calendar-day, .fb-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: clamp(48px, 8vw, 76px);
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--background);
+  color: var(--text);
+  cursor: pointer;
+  padding: 2px;
+  font: inherit;
   font-size: 13px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
 }
-.calendar-day.is-today > span {
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  border: 1px solid #f3f3f2;
-  border-radius: 50%;
-}
-.calendar-day.is-outside { color: #a2b1bc; }
-@media (max-width: 600px) {
-  .calendar-header { margin-bottom: 30px; }
-  .calendar-day { min-height: 42px; font-size: 12px; }
-  .calendar-days { row-gap: 5px; }
-  .calendar-day.is-today > span { width: 30px; height: 30px; }
+.calendar-day:hover, .fb-day:hover { background: var(--hover); }
+.calendar-day.is-outside { color: var(--muted); background: transparent; }
+.calendar-day[aria-current="date"], .fb-day[aria-current="date"] { border-color: var(--subtle); }
+.calendar-day[aria-selected="true"], .fb-day[aria-pressed="true"] {
+  border-color: var(--accent, var(--text));
+  background: var(--surface-raised);
 }
 
 /* Work shifts */
@@ -372,10 +360,7 @@ button { font: inherit; }
 .work-stat-line strong small { color: #8f9395; font-size: 13px; letter-spacing: 0; }
 .hourly-rate { font-size: 11px; color: #8b9093; white-space: nowrap; }
 .work-stat-caption { margin: 1px 0 0; color: var(--muted); font-size: 10px; }
-.calendar-day { position: relative; border-radius: 9px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 3px; align-items: center; justify-content: center; }
-.calendar-day:hover { background: var(--hover); }
-.calendar-day.is-outside { color: #a2b1bc; }
-.calendar-shifts { min-height: 12px; display: flex; justify-content: center; gap: 3px; }
+.calendar-shifts { min-height: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
 .shift-briefcase { display: inline-flex; width: 13px; height: 12px; }
 .shift-briefcase svg { width: 13px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .shift-briefcase.primary { color: #49bb81; }
@@ -391,13 +376,10 @@ button { font: inherit; }
 .shift-submit { margin-top: 22px; width: 100%; height: 42px; border: 0; border-radius: 8px; background: #f0f0ef; color: #151718; font-size: 13px; font-weight: 600; cursor: pointer; }
 .shift-submit:hover { background: white; }
 @media (max-width: 860px) { .work-layout { flex-direction: column; gap: 28px; } .work-calendar { flex: auto; width: min(100%, 660px); } .work-aside { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: min(100%,660px); padding-top: 0; flex: auto; gap: 10px; } .work-stat-caption { grid-column: 1/-1; } }
-@media (max-width: 480px) {  .page-work { --card-padding: 12px; } .work-stat-line strong { font-size: 23px; } .hourly-rate { font-size: 10px; } .calendar-day { min-height: 49px; } .calendar-day.is-today > span:first-child { width: 30px; height: 30px; } }
+@media (max-width: 480px) {  .page-work { --card-padding: 12px; } .work-stat-line strong { font-size: 23px; } .hourly-rate { font-size: 10px; } }
 
 /* Payroll and compact day editing */
-.calendar-day.is-today > span:first-child { border: 1px solid var(--accent); border-radius: 50%; }
-.calendar-day.is-today > span:not(:first-child) { border: 0; }
-.calendar-day.is-today .shift-briefcase { border: 0; }
-.calendar-payday { color: #b6bac0; font-size: 10px; line-height: 12px; margin-left: 3px; }
+.calendar-payday { color: #b6bac0; font-size: 10px; line-height: 12px; }
 .earnings-line { display: flex; justify-content: space-between; gap: 8px; margin-top: 15px; color: #777d80; font-size: 11px; }
 .earnings-line span:last-child { color: #b5b9ba; font-variant-numeric: tabular-nums; }
 .text-action { width: fit-content; border: 0; padding: 10px 0 0; background: transparent; color: #aab0b3; font-size: 11px; cursor: pointer; }
@@ -415,19 +397,6 @@ button { font: inherit; }
 .danger-action { margin-top: 22px; color: #e28e8e; border: 1px solid #573939; background: transparent; padding: 0 11px; height: 42px; border-radius: 8px; cursor: pointer; font-size: 12px; }
 .danger-action:hover { background: #3b2222; }
 #shift-payment-field[hidden] { display: none; }
-
-/* Keep the outline only around today's date, never around shift icons. */
-.calendar-day.is-today > .calendar-shifts {
-  width: auto;
-  height: 12px;
-  min-height: 12px;
-  display: flex;
-  place-items: normal;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 0;
-}
 
 /* Cloud sync — unobtrusive navigation control */
 .sidebar { flex-direction: column; justify-content: flex-start; align-items: center; }

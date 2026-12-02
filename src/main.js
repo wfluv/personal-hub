@@ -165,14 +165,22 @@ function renderCalendar() {
     cell.className = "calendar-day";
     cell.setAttribute("role", "gridcell");
     cell.setAttribute("aria-label", dayFormatter.format(date));
+    cell.setAttribute("aria-selected", String(key === selectedDate));
     if (month !== visibleMonth) cell.classList.add("is-outside");
     if (year === today.year && month === today.month && day === today.day) {
-      cell.classList.add("is-today");
       cell.setAttribute("aria-current", "date");
     }
     cell.addEventListener("click", () => {
       selectedDate = key;
-      if (visibleMonth !== month || visibleYear !== year) { visibleMonth = month; visibleYear = year; renderCalendar(); }
+      if (visibleMonth !== month || visibleYear !== year) {
+        visibleMonth = month;
+        visibleYear = year;
+        renderCalendar();
+        calendarDays.querySelector('[aria-selected="true"]')?.focus();
+      } else {
+        calendarDays.querySelector('[aria-selected="true"]')?.setAttribute("aria-selected", "false");
+        cell.setAttribute("aria-selected", "true");
+      }
       openDayDialog(key);
     });
     const number = document.createElement("span");
