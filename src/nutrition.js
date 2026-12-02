@@ -1,10 +1,11 @@
 import { cloudSession } from "./cloud.js?v=nutrition-1";
-import { breakfastTotals, eatBreakfast, emptyWorkspace, nutrients, remaining } from "./nutrition-model.js?v=1";
+import { eatMeal, eatenTotals, emptyWorkspace, getMeal, mealNames, mealTotals, nutrients, remaining, setPortion } from "./nutrition-model.js?v=meals-1";
 
 const byId = (id) => document.getElementById("nutrition-" + id);
 const page = document.querySelector(".page-nutrition");
 const status = byId("status");
 const dialog = byId("dialog");
+const cart = byId("cart");
 const form = byId("form");
 const date = byId("date");
 const save = byId("save");
@@ -15,6 +16,12 @@ const display = (value) => format.format(value);
 const labels = { kcal: "Calories (kcal)", protein: "Protein (g)", fat: "Fat (g)", carbs: "Carbs (g)" };
 let account, row, loading = false, writing = false, submit;
 let photos = new Map();
+let screen = "overview";
+let catalogReturn = "overview";
+let mealKind = "breakfast";
+const dateFormatter = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Riga" });
+const today = () => dateFormatter.format(new Date());
+const compactTotals = ({ kcal, protein }) => display(kcal) + " kcal · " + display(protein) + " g protein";
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -53,72 +60,167 @@ function usePhoto(img, path) {
   });
 }
 
-function render() {
-  const content = byId("content");
-  content.hidden = !row;
-  byId("sign-in").hidden = !!account;
-  if (!row) {
-    byId("products").replaceChildren();
-    byId("meal").replaceChildren();
-    byId("totals").replaceChildren();
-    return;
+function renderOverview(workspace) {
+  const day = date.value;
+  byId("day-title").textContent = day === today() ? "Today" : "Daily meals";
+  byId("day-total").textContent = compactTotals(eatenTotals(workspace, day));
+  const meals = byId("day-meals");
+  meals.replaceChildren();
+  for (const [kind, name] of Object.entries(mealNames)) {
+    const meal = getMeal(workspace, day, kind);
+    const planned = Object.keys(meal.items).length > 0;
+    const card = button("", () => {
+      mealKind = kind;
+      showScreen("builder");
+    });
+    card.className = "nutrition-meal-card";
+    card.dataset.meal = kind;
+    card.append(element("strong", name),
+      element("small", meal.eaten ? "Eaten" : planned ? "Planned" : "Empty", meal.eaten ? "nutrition-eaten" : ""));
+    if (planned) card.append(element("span", compactTotals(mealTotals(workspace, meal))));
+    meals.append(card);
   }
-  const workspace = row.workspace;
-  const breakfast = workspace.breakfasts[date.value] ?? { items: {} };
+}
+
+function productInfo(product, secondary) {
+  const info = element("div", "", "nutrition-product");
+  if (product.photo) {
+    const img = element("img");
+    img.alt = "";
+    img.hidden = true;
+    info.append(img);
+    usePhoto(img, product.photo);
+  }
+  info.append(element("strong", product.name), element("small", secondary));
+  return info;
+}
+
+function renderCatalog(workspace) {
   const products = byId("products");
   products.replaceChildren();
   for (const [id, product] of Object.entries(workspace.products)) {
-    const card = element("article", "", "nutrition-row");
-    if (product.photo) {
-      const img = element("img");
-      img.alt = "";
-      img.hidden = true;
-      card.append(img);
-      usePhoto(img, product.photo);
-    }
-    const info = element("div", "", "nutrition-product");
-    info.append(element("strong", product.name), element("small",
-      display(product.kcal) + " kcal / 100 g · In stock " + display(product.stock) + " g"));
+    const card = element("article", "", "nutrition-product-card");
+    card.append(productInfo(product, display(product.kcal) + " kcal / 100 g · In stock " + display(product.stock) + " g"));
     const actions = element("div", "", "nutrition-actions");
-    if (!breakfast.eaten) {
-      actions.append(button(breakfast.items[id] ? "Change portion" : "+ Breakfast", () => portionDialog(id)));
-    }
-    actions.append(button("Restock", () => stockDialog(id)), button("Edit", () => productDialog(id)));
-    card.append(info, actions);
+    const restock = button("Restock", () => stockDialog(id));
+    const edit = button("Edit", () => productDialog(id));
+    restock.setAttribute("aria-label", "Restock " + product.name);
+    edit.setAttribute("aria-label", "Edit " + product.name);
+    actions.append(restock, edit);
+    card.append(actions);
     products.append(card);
   }
   if (!products.children.length) products.append(element("p", "Add your first product from its label."));
+}
 
-  const meal = byId("meal");
-  meal.replaceChildren();
+function renderBuilder(workspace) {
+  const meal = getMeal(workspace, date.value, mealKind);
+  const items = Object.keys(meal.items);
+  const picker = byId("picker");
+  const focusedProduct = document.activeElement?.dataset.product;
+  picker.replaceChildren();
+  byId("meal-title").textContent = mealNames[mealKind];
+  if (!meal.eaten) {
+    for (const [id, product] of Object.entries(workspace.products)) {
+      const portion = meal.items[id];
+      const card = button("", () => portion ? portionDialog(id) : addPortion(id, card));
+      card.className = "nutrition-picker-card";
+      card.dataset.product = id;
+      card.append(productInfo(product, "In stock " + display(product.stock) + " g"));
+      card.append(element("span", portion ? display(portion) + " g · Edit" : "+ " + display(product.pack || 100) + " g", "nutrition-portion"));
+      picker.append(card);
+      if (focusedProduct === id) card.focus({ preventScroll: true });
+    }
+    if (!picker.children.length) picker.append(element("p", "Add a product to start building this meal."));
+  }
+  byId("cart-bar").hidden = !items.length;
+  byId("cart-label").textContent = meal.eaten ? "View eaten meal" : "View meal · " + items.length;
+  byId("cart-total").textContent = compactTotals(mealTotals(workspace, meal));
+  if (cart.open) renderCart(workspace, meal);
+}
+
+function renderCart(workspace, meal) {
+  byId("cart-title").textContent = mealNames[mealKind];
+  const list = byId("meal");
+  list.replaceChildren();
   let short = false;
-  for (const [id, grams] of Object.entries(breakfast.items)) {
+  for (const [id, grams] of Object.entries(meal.items)) {
     const product = workspace.products[id];
     const line = element("div", "", "nutrition-row");
     const info = element("div", "", "nutrition-product");
     info.append(element("strong", product.name + " · " + display(grams) + " g"));
-    if (!breakfast.eaten) {
+    if (!meal.eaten) {
       const left = remaining(product, grams);
       short ||= left < 0;
-      const stock = left < 0 ? "Missing " + display(-left) + " g" : "After breakfast " + display(left) + " g";
+      const stock = left < 0 ? "Missing " + display(-left) + " g" : "After this meal " + display(left) + " g";
       info.append(element("small", "In stock " + display(product.stock) + " g · " + stock));
+      const edit = button("Edit portion", () => portionDialog(id));
+      edit.setAttribute("aria-label", "Edit portion of " + product.name);
+      line.append(info, edit);
+    } else {
+      line.append(info);
     }
-    line.append(info);
-    if (!breakfast.eaten) line.append(button("Edit portion", () => portionDialog(id)));
-    meal.append(line);
+    list.append(line);
   }
-  if (!meal.children.length) meal.append(element("p", "Choose products to build your breakfast."));
-  const totals = breakfastTotals(workspace, breakfast);
-  const summary = element("strong", display(totals.kcal) + " kcal · " + display(totals.protein) + " g protein");
+  const totals = mealTotals(workspace, meal);
+  const summary = element("strong", compactTotals(totals), "nutrition-total");
   const extra = element("details");
+  extra.open = byId("totals").querySelector("details")?.open ?? false;
   extra.append(element("summary", "Fat and carbs"),
     element("p", display(totals.fat) + " g fat · " + display(totals.carbs) + " g carbs"));
-  byId("totals").replaceChildren(element("div", "", "nutrition-total"), extra);
-  byId("totals").firstChild.append(summary);
-  if (breakfast.eaten) byId("totals").append(element("p", "Breakfast eaten"));
+  byId("totals").replaceChildren(summary, extra);
+  if (meal.eaten) byId("totals").append(element("p", "Eaten", "nutrition-eaten"));
   const eaten = byId("eaten");
-  eaten.hidden = breakfast.eaten || !Object.keys(breakfast.items).length;
+  eaten.hidden = meal.eaten || !list.children.length;
   eaten.disabled = writing || short;
+}
+
+function render() {
+  byId("content").hidden = !row;
+  byId("sign-in").hidden = !!account;
+  for (const name of ["overview", "catalog", "builder"]) byId(name).hidden = name !== screen;
+  if (!row) {
+    for (const name of ["products", "picker", "meal", "totals", "day-meals"]) byId(name).replaceChildren();
+    byId("day-total").textContent = "";
+    byId("cart-total").textContent = "";
+    return;
+  }
+  const workspace = row.workspace;
+  if (screen === "overview") renderOverview(workspace);
+  if (screen === "catalog") renderCatalog(workspace);
+  if (screen === "builder") renderBuilder(workspace);
+}
+
+function showScreen(next, focus = true) {
+  screen = next;
+  byId("action-error").textContent = "";
+  render();
+  if (!row) return;
+  const title = { overview: "day-title", catalog: "catalog-title", builder: "meal-title" }[next];
+  page.closest(".main-content").scrollTop = 0;
+  if (focus) byId(title).focus({ preventScroll: true });
+}
+
+function openCatalog() {
+  catalogReturn = screen;
+  showScreen("catalog");
+}
+
+async function addPortion(id, card) {
+  if (writing) return;
+  const day = date.value;
+  const kind = mealKind;
+  const amount = row.workspace.products[id].pack || 100;
+  const errorOutput = byId("action-error");
+  errorOutput.textContent = "";
+  card.setAttribute("aria-busy", "true");
+  try {
+    await commit((workspace) => setPortion(workspace, day, kind, id, amount));
+  } catch (error) {
+    errorOutput.textContent = error.message;
+  } finally {
+    card.removeAttribute("aria-busy");
+  }
 }
 
 async function refresh(force = false) {
@@ -130,6 +232,9 @@ async function refresh(force = false) {
     photos = new Map();
     for (const url of previousPhotos.values()) void url.then((value) => URL.revokeObjectURL(value));
     if (dialog.open) dialog.close();
+    if (cart.open) cart.close();
+    screen = "overview";
+    date.value = today();
     status.textContent = account ? "Loading Nutrition…" : "Sign in to sync your products and meals.";
     render();
   }
@@ -283,39 +388,55 @@ function stockDialog(id) {
 
 function portionDialog(id) {
   const day = date.value;
-  const product = row.workspace.products[id];
-  const portion = row.workspace.breakfasts[day]?.items[id];
-  if (!day) {
-    date.reportValidity();
-    return;
-  }
+  const kind = mealKind;
+  const workspace = row.workspace;
+  const product = workspace.products[id];
+  const portion = getMeal(workspace, day, kind).items[id];
   showForm(product.name, [quantity("grams", "Portion in grams (0 removes it)", portion ?? (product.pack || 100))],
-    (values) => commit((workspace) => {
-      const breakfast = workspace.breakfasts[day] ?? { items: {} };
-      if (breakfast.eaten) throw new Error("This breakfast is already marked as eaten.");
-      const grams = Number(values.get("grams"));
-      if (grams) breakfast.items[id] = grams;
-      else delete breakfast.items[id];
-      if (Object.keys(breakfast.items).length) workspace.breakfasts[day] = breakfast;
-      else delete workspace.breakfasts[day];
-    }));
+    (values) => commit((current) => setPortion(current, day, kind, id, Number(values.get("grams")))));
 }
 
-const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Riga" }).format(new Date());
+function moveDay(offset) {
+  const next = new Date(date.value + "T00:00:00Z");
+  next.setUTCDate(next.getUTCDate() + offset);
+  date.value = next.toISOString().slice(0, 10);
+  render();
+}
+
 date.value = today();
-date.required = true;
 date.addEventListener("change", () => {
   if (!date.value) date.value = today();
   render();
 });
+byId("prev").addEventListener("click", () => moveDay(-1));
+byId("next").addEventListener("click", () => moveDay(1));
+byId("catalog-link").addEventListener("click", openCatalog);
+byId("builder-catalog").addEventListener("click", openCatalog);
+byId("catalog-back").addEventListener("click", () => showScreen(catalogReturn));
+byId("day-back").addEventListener("click", () => {
+  showScreen("overview", false);
+  byId("day-meals").querySelector('[data-meal="' + mealKind + '"]').focus({ preventScroll: true });
+});
+byId("open-cart").addEventListener("click", () => {
+  const workspace = row.workspace;
+  byId("cart-error").textContent = "";
+  byId("totals").replaceChildren();
+  renderCart(workspace, getMeal(workspace, date.value, mealKind));
+  cart.showModal();
+});
+byId("close-cart").addEventListener("click", () => { if (!writing) cart.close(); });
+cart.addEventListener("cancel", (event) => { if (writing) event.preventDefault(); });
 byId("add").addEventListener("click", () => productDialog());
 byId("close").addEventListener("click", () => { if (!writing) dialog.close(); });
 dialog.addEventListener("cancel", (event) => { if (writing) event.preventDefault(); });
 byId("sign-in").addEventListener("click", () => document.getElementById("cloud-access").click());
 byId("eaten").addEventListener("click", async () => {
   const day = date.value;
-  try { await commit((workspace) => eatBreakfast(workspace, day)); }
-  catch (error) { status.textContent = error.message; }
+  const kind = mealKind;
+  const errorOutput = byId("cart-error");
+  errorOutput.textContent = "";
+  try { await commit((workspace) => eatMeal(workspace, day, kind)); }
+  catch (error) { errorOutput.textContent = error.message; }
 });
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -330,7 +451,11 @@ form.addEventListener("submit", async (event) => {
 });
 
 window.addEventListener("hub-cloud-session", () => void refresh(true));
-document.querySelector('[data-page="nutrition"]').addEventListener("click", () => void refresh(true));
+document.querySelector('[data-page="nutrition"]').addEventListener("click", () => {
+  date.value = today();
+  showScreen("overview", false);
+  void refresh(true);
+});
 document.addEventListener("visibilitychange", () => { if (!document.hidden) void refresh(); });
 window.addEventListener("online", () => void refresh());
 window.setInterval(() => { if (!document.hidden) void refresh(); }, 12000);

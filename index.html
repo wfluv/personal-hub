@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
     <link rel="stylesheet" href="./src/styles.css?v=mobile-nav-1" />
     <link rel="stylesheet" href="./src/workouts.css?v=shared-calendar-1" />
-    <link rel="stylesheet" href="./src/nutrition.css?v=1" />
+    <link rel="stylesheet" href="./src/nutrition.css?v=meals-1" />
   </head>
   <body>
     <div id="app">
@@ -152,22 +152,43 @@
             <header class="section-header"><h1>Nutrition</h1></header>
             <p id="nutrition-status" role="status">Sign in to sync your products and meals.</p>
             <button class="cloud-secondary" id="nutrition-sign-in" type="button" hidden>Open Cloud sync</button>
-            <div class="nutrition-layout" id="nutrition-content" hidden>
-              <section class="nutrition-panel">
-                <header class="nutrition-heading">
-                  <h2>Products</h2>
+            <div class="nutrition-content" id="nutrition-content" hidden>
+              <section id="nutrition-overview" aria-label="Daily meals">
+                <header class="nutrition-heading nutrition-day-heading">
+                  <div class="nutrition-day-picker">
+                    <button class="nutrition-button" id="nutrition-prev" type="button" aria-label="Previous day">‹</button>
+                    <div class="nutrition-day">
+                      <h2 id="nutrition-day-title" tabindex="-1">Today</h2>
+                      <input class="shift-input" id="nutrition-date" type="date" aria-label="Meal date" />
+                    </div>
+                    <button class="nutrition-button" id="nutrition-next" type="button" aria-label="Next day">›</button>
+                  </div>
+                  <button class="nutrition-button" id="nutrition-catalog-link" type="button">Products</button>
+                </header>
+                <p class="nutrition-day-total">Eaten <strong id="nutrition-day-total"></strong></p>
+                <div class="nutrition-grid" id="nutrition-day-meals"></div>
+              </section>
+              <section id="nutrition-catalog" aria-labelledby="nutrition-catalog-title" hidden>
+                <button class="nutrition-back" id="nutrition-catalog-back" type="button">‹ Back</button>
+                <header class="nutrition-heading nutrition-subheading">
+                  <h2 id="nutrition-catalog-title" tabindex="-1">Products</h2>
                   <button class="section-action" id="nutrition-add" type="button">+ Add product</button>
                 </header>
-                <div id="nutrition-products" class="nutrition-list"></div>
+                <div id="nutrition-products" class="nutrition-grid"></div>
               </section>
-              <section class="nutrition-panel">
-                <header class="nutrition-heading">
-                  <h2>Breakfast</h2>
-                  <input class="shift-input" id="nutrition-date" type="date" aria-label="Breakfast date" />
+              <section id="nutrition-builder" aria-labelledby="nutrition-meal-title" hidden>
+                <button class="nutrition-back" id="nutrition-day-back" type="button">‹ Day</button>
+                <header class="nutrition-heading nutrition-subheading">
+                  <h2 id="nutrition-meal-title" tabindex="-1"></h2>
+                  <button class="nutrition-button" id="nutrition-builder-catalog" type="button">Products</button>
                 </header>
-                <div id="nutrition-meal" class="nutrition-list"></div>
-                <div id="nutrition-totals"></div>
-                <button class="shift-submit" id="nutrition-eaten" type="button" hidden>Mark as eaten</button>
+                <div id="nutrition-picker" class="nutrition-grid"></div>
+                <div class="nutrition-cart-bar" id="nutrition-cart-bar" hidden>
+                  <button class="nutrition-cart-button" id="nutrition-open-cart" type="button">
+                    <span id="nutrition-cart-label"></span><strong id="nutrition-cart-total"></strong>
+                  </button>
+                </div>
+                <p id="nutrition-action-error" role="alert"></p>
               </section>
             </div>
           </section>
@@ -274,6 +295,16 @@
       </form>
       <p class="cloud-message" id="cloud-message" role="status" aria-live="polite"></p>
     </dialog>
+    <dialog class="shift-dialog nutrition-dialog nutrition-cart" id="nutrition-cart" aria-labelledby="nutrition-cart-title">
+      <div class="dialog-heading">
+        <h2 id="nutrition-cart-title"></h2>
+        <button class="dialog-close" id="nutrition-close-cart" type="button" aria-label="Close meal">×</button>
+      </div>
+      <div id="nutrition-meal" class="nutrition-list"></div>
+      <div id="nutrition-totals"></div>
+      <button class="shift-submit" id="nutrition-eaten" type="button" hidden>Mark as eaten</button>
+      <p class="debt-form-error" id="nutrition-cart-error" role="alert"></p>
+    </dialog>
     <dialog class="shift-dialog nutrition-dialog" id="nutrition-dialog" aria-labelledby="nutrition-dialog-title">
       <form id="nutrition-form">
         <div class="dialog-heading">
@@ -286,7 +317,7 @@
       </form>
     </dialog>
     <script type="module" src="./src/main.js?v=mobile-nav-1"></script>
-    <script type="module" src="./src/nutrition.js?v=1"></script>
+    <script type="module" src="./src/nutrition.js?v=meals-1"></script>
     <script type="module" src="./src/workouts.js?v=nutrition-1"></script>
   </body>
 </html>
