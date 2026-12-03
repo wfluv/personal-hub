@@ -25,7 +25,7 @@
 .workout-schedule {
   padding: clamp(8px, 2vw, 24px);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--card-radius);
   background: var(--surface-raised);
 }
 
@@ -121,7 +121,7 @@
 }
 
 .fb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
-.fb-stats>div{background:var(--surface-raised);border:1px solid var(--border);border-radius:14px;padding:12px;display:grid;gap:6px;min-width:0}
+.fb-stats>div{background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--card-radius);padding:12px;display:grid;gap:6px;min-width:0}
 .fb-stats small{color:#a1a1aa;font-size:12px}.fb-stats strong{font-size:clamp(16px,3vw,25px);overflow-wrap:anywhere}
 .fb-actions button,.fb-weight-form button{border:1px solid var(--border);border-radius:9px;background:var(--surface);color:inherit;padding:9px 12px;cursor:pointer;font:inherit}
 .fb-marks{display:flex;gap:1px;min-height:16px;justify-content:center;flex-wrap:wrap}.fb-icon{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

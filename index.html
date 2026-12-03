@@ -8,9 +8,9 @@
     <title>Personal Hub</title>
     <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
-    <link rel="stylesheet" href="./src/styles.css?v=mobile-nav-1" />
-    <link rel="stylesheet" href="./src/workouts.css?v=shared-calendar-1" />
-    <link rel="stylesheet" href="./src/nutrition.css?v=meal-list-1" />
+    <link rel="stylesheet" href="./src/styles.css?v=round-cards-1" />
+    <link rel="stylesheet" href="./src/workouts.css?v=round-cards-1" />
+    <link rel="stylesheet" href="./src/nutrition.css?v=round-cards-1" />
   </head>
   <body>
     <div id="app">
@@ -163,8 +163,8 @@
                   </div>
                   <button class="nutrition-button" id="nutrition-catalog-link" type="button">Products</button>
                 </header>
-                <p class="nutrition-day-total">Eaten <strong id="nutrition-day-total"></strong></p>
                 <div class="nutrition-day-meals" id="nutrition-day-meals"></div>
+                <footer class="nutrition-day-total">Eaten <strong id="nutrition-day-total" aria-live="polite"></strong></footer>
               </section>
               <section id="nutrition-catalog" aria-labelledby="nutrition-catalog-title" hidden>
                 <button class="nutrition-back" id="nutrition-catalog-back" type="button">‹ Back</button>
