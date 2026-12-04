@@ -1,5 +1,5 @@
 import { queueCloudDiff } from './cloud.js?v=nutrition-1';
-import { FINANCE_KEY, LEGACY_KEY, ACCOUNTS, toCents, validDate, validRecord, migrateLegacy, accountBalance, categoryTotals } from './finance-model.js?v=finance-3';
+import { FINANCE_KEY, LEGACY_KEY, ACCOUNTS, toCents, validDate, validRecord, migrateLegacy, accountBalance, categoryTotals, DEBTS_KEY, getStoredDebts, debtExpenses, debtMonthTotals } from './finance-model.js?v=debt-balance-1';
 const categories = [
   ['groceries', 'Groceries', '<path d="M3 4h2l2 12h11l3-9H6M9 20h.01M17 20h.01"/>'],
   ['smoking', 'Smoking', '<path d="M3 14h15v4H3zM21 14v4M8 10c-3-3 3-3 0-6M13 10c-3-3 3-3 0-6"/>'],
@@ -12,6 +12,9 @@ function read() {
   const value = JSON.parse(localStorage.getItem(FINANCE_KEY) || '[]');
   if (!Array.isArray(value) || !value.every(validRecord)) throw new Error('Could not read saved finances. Your data has been kept.');
   return value;
+}
+function balanceRecords(records = read(), debts = getStoredDebts()) {
+  return [...records, ...debtExpenses(debts)];
 }
 function today() {
   const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -62,7 +65,9 @@ export function initFinance() {
   function render() {
     let records;
     try { records = read(); } catch(error) { report(error); return; }
-    const balances = ACCOUNTS.map(([id]) => accountBalance(records,id));
+    const debts = getStoredDebts();
+    const entries = balanceRecords(records, debts);
+    const balances = ACCOUNTS.map(([id]) => accountBalance(entries,id));
     $('.balance-amount').textContent = money(balances.reduce((sum,n) => sum+n,0));
     const allocation = $('#finance-allocation');
     allocation.replaceChildren();
@@ -87,6 +92,13 @@ export function initFinance() {
       });
       host.append(card);
     }
+    const {paid, due} = debtMonthTotals(debts, month.value);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'budget-island';
+    card.innerHTML = `<span class="budget-island-top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></svg><span>Debts &amp; Credits</span></span><span class="budget-island-amount">${money(paid)}</span><span class="budget-island-limit">Paid this month</span>${month.value === today().slice(0,7) ? `<span class="budget-island-remaining">${money(due)} left to pay this month</span>` : ''}`;
+    card.addEventListener('click', () => $('[data-page="debts"]').click());
+    host.append(card);
   }
   renderFinance = render;
   month.addEventListener('change',() => { if (month.validity.valid && month.value) render(); });
@@ -110,7 +122,7 @@ export function initFinance() {
   });
   function updateMoneyAccount() {
     if (moneyMode !== 'balance') return;
-    try { $('#income-amount').value = accountBalance(read(),$('#income-account').value)/100; } catch(error) { report(error); }
+    try { $('#income-amount').value = accountBalance(balanceRecords(),$('#income-account').value)/100; } catch(error) { report(error); }
   }
   function openMoney(mode) {
     moneyMode = mode;
@@ -137,10 +149,11 @@ export function initFinance() {
       const account = $('#income-account').value, cents = toCents($('#income-amount').value);
       if (!Number.isSafeInteger(cents)) throw new Error('Enter a valid amount.');
       if (moneyMode === 'income') save({id:uid(),kind:'income',account,cents,date:$('#income-date').value});
-      else save({id:'opening:'+account,kind:'opening',account,cents:cents-accountBalance(read(),account,false)});
+      else save({id:'opening:'+account,kind:'opening',account,cents:cents-accountBalance(balanceRecords(),account,false)});
       moneyDialog.close();
     } catch(error) { $('#income-error').textContent = error.message; }
   });
-  window.addEventListener('storage',event => { if (event.key === FINANCE_KEY) render(); });
+  window.addEventListener('hub-debts-changed', render);
+  window.addEventListener('storage',event => { if (event.key === FINANCE_KEY || event.key === DEBTS_KEY) render(); });
   render();
 }

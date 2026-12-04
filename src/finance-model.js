@@ -50,3 +50,41 @@ export function categoryTotals(records, month, category) {
   }
   return {spent:spent+legacy,limit};
 }
+
+export const DEBTS_KEY = "personal-hub:debts:v1";
+export function getStoredDebts() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(DEBTS_KEY) || "[]");
+    if (!Array.isArray(rows)) return [];
+    return rows.filter((d) =>
+      d && typeof d.id === "string" && typeof d.name === "string" &&
+      ["debt","credit"].includes(d.type) && Number.isSafeInteger(d.totalCents) && d.totalCents > 0 &&
+      Number.isSafeInteger(d.initialPaidCents) && d.initialPaidCents >= 0 &&
+      Number.isSafeInteger(d.monthlyCents) && d.monthlyCents >= 0 &&
+      Array.isArray(d.payments)
+    );
+  } catch { return []; }
+}
+export const sumPayments = (debt) => debt.payments.reduce((sum, p) => sum + (Number.isSafeInteger(p.amountCents) ? p.amountCents : 0), 0);
+export const paidCents = (debt) => Math.max(0, debt.initialPaidCents + sumPayments(debt));
+export const debtRemaining = (debt) => Math.max(0, debt.totalCents - paidCents(debt));
+
+// Project linked payments into Finance from the same synced debt records.
+export function debtExpenses(debts) {
+  return debts.flatMap(debt => debt.payments
+    .filter(payment => ACCOUNTS.some(([id]) => id === payment.account)
+      && Number.isSafeInteger(payment.amountCents) && payment.amountCents > 0 && validDate(payment.date))
+    .map(payment => ({kind:'expense', account:payment.account, cents:payment.amountCents})));
+}
+
+export function debtMonthTotals(debts, month) {
+  let paid = 0, due = 0;
+  for (const debt of debts) {
+    const paidThisMonth = debt.payments.reduce((sum, payment) =>
+      payment.date?.slice(0,7) === month && Number.isSafeInteger(payment.amountCents)
+        ? sum + payment.amountCents : sum, 0);
+    paid += paidThisMonth;
+    due += Math.min(debtRemaining(debt), Math.max(0, debt.monthlyCents - paidThisMonth));
+  }
+  return {paid, due};
+}

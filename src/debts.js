@@ -2,7 +2,7 @@
 // Every debt, including its payment history, is a single cloud-synced record.
 import { queueCloudDiff } from "./cloud.js?v=nutrition-1";
 
-const KEY = "personal-hub:debts:v1";
+import { ACCOUNTS, DEBTS_KEY as KEY, getStoredDebts, sumPayments, paidCents, debtRemaining as remaining } from "./finance-model.js?v=debt-balance-1";
 const $ = (selector) => document.querySelector(selector);
 const money = (amount) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(amount);
 const cents = (amount) => Math.round((amount + Number.EPSILON) * 100);
@@ -19,26 +19,10 @@ function rigaTodayString() {
   return [get("year"), get("month"), get("day")].join("-");
 }
 const formatDate = (str) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(str + "T00:00:00Z"));
-function getStoredDebts() {
-  try {
-    const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
-    if (!Array.isArray(rows)) return [];
-    return rows.filter((d) =>
-      d && typeof d.id === "string" && typeof d.name === "string" &&
-      ["debt","credit"].includes(d.type) && Number.isSafeInteger(d.totalCents) && d.totalCents > 0 &&
-      Number.isSafeInteger(d.initialPaidCents) && d.initialPaidCents >= 0 &&
-      Number.isSafeInteger(d.monthlyCents) && d.monthlyCents >= 0 &&
-      Array.isArray(d.payments)
-    );
-  } catch { return []; }
-}
 let debts = getStoredDebts();
 let currentId = null;
 let editingId = null;
 let ready = false;
-const sumPayments = (debt) => debt.payments.reduce((sum, p) => sum + (Number.isSafeInteger(p.amountCents) ? p.amountCents : 0), 0);
-const paidCents = (debt) => Math.max(0, debt.initialPaidCents + sumPayments(debt));
-const remaining = (debt) => Math.max(0, debt.totalCents - paidCents(debt));
 function persist(next) {
   const previous = debts;
   try {
@@ -46,6 +30,7 @@ function persist(next) {
     debts = next;
     queueCloudDiff(KEY, previous, next);
     renderDebts();
+    window.dispatchEvent(new Event("hub-debts-changed"));
     return true;
   } catch {
     alert("Couldn't save debt data on this device.");
@@ -146,7 +131,10 @@ function openDetails(id) {
     remove.title = "Delete payment";
     remove.setAttribute("aria-label", "Delete payment from " + formatDate(payment.date));
     remove.addEventListener("click", () => {
-      if (!confirm("Delete this payment?")) return;
+      const message = payment.account
+        ? "Delete this payment and reverse its effect on the account balance?"
+        : "Delete this payment?";
+      if (!confirm(message)) return;
       const next = debts.map((d) => d.id === debt.id ? { ...d, payments: d.payments.filter(p => p.id !== payment.id) } : d);
       if (persist(next)) openDetails(id);
     });
@@ -161,6 +149,7 @@ function openPayment() {
   $("#debt-payment-title").textContent = "Pay " + debt.name;
   $("#debt-payment-date").value = rigaTodayString();
   $("#debt-payment-amount").value = "";
+  $("#debt-payment-account").value = "bank";
   clearErrors();
   close("debt-details");
   show("debt-payment-dialog");
@@ -168,6 +157,9 @@ function openPayment() {
 export function initDebts() {
   if (ready) return;
   ready = true;
+  const accountSelect = $("#debt-payment-account");
+  for (const [id, label] of ACCOUNTS) accountSelect.add(new Option(label, id));
+  accountSelect.add(new Option("Already reflected in balance", ""));
   $("#debt-add").addEventListener("click", () => openEditor());
   document.querySelectorAll("[data-close-debt]").forEach((button) =>
     button.addEventListener("click", () => close(button.dataset.closeDebt)));
@@ -197,7 +189,12 @@ export function initDebts() {
       close("debt-editor");
   });
   $("#debt-delete").addEventListener("click", () => {
-    if (!editingId || !confirm("Delete this debt and its payment history?")) return;
+    const debt = debts.find((entry) => entry.id === editingId);
+    if (!debt) return;
+    const message = debt.payments.some((payment) => payment.account)
+      ? "Delete this debt and its payment history? This also reverses its linked payments in Finance."
+      : "Delete this debt and its payment history?";
+    if (!confirm(message)) return;
     if (persist(debts.filter((d) => d.id !== editingId))) close("debt-editor");
   });
   $("#debt-payment-form").addEventListener("submit", (event) => {
@@ -210,7 +207,7 @@ export function initDebts() {
       $("#debt-payment-error").textContent = "Enter a valid payment no larger than the remaining balance.";
       return;
     }
-    const entry = { id: uid(), date, amountCents };
+    const entry = { id: uid(), date, amountCents, account: accountSelect.value };
     const next = debts.map((d) => d.id === debt.id ? { ...d, payments: [...d.payments, entry] } : d);
     if (persist(next)) { close("debt-payment-dialog"); openDetails(debt.id); }
   });
