@@ -143,13 +143,13 @@ function openDetails(id) {
   });
   show("debt-details");
 }
-function openPayment() {
+function openPayment(accountSelect) {
   const debt = debts.find((d) => d.id === currentId);
   if (!debt) return;
   $("#debt-payment-title").textContent = "Pay " + debt.name;
   $("#debt-payment-date").value = rigaTodayString();
   $("#debt-payment-amount").value = "";
-  $("#debt-payment-account").value = "bank";
+  accountSelect.value = "bank";
   clearErrors();
   close("debt-details");
   show("debt-payment-dialog");
@@ -157,14 +157,15 @@ function openPayment() {
 export function initDebts() {
   if (ready) return;
   ready = true;
-  const accountSelect = $("#debt-payment-account");
+  const paymentForm = $("#debt-payment-form");
+  const accountSelect = paymentForm.querySelector("#debt-payment-account");
   for (const [id, label] of ACCOUNTS) accountSelect.add(new Option(label, id));
   accountSelect.add(new Option("Already reflected in balance", ""));
   $("#debt-add").addEventListener("click", () => openEditor());
   document.querySelectorAll("[data-close-debt]").forEach((button) =>
     button.addEventListener("click", () => close(button.dataset.closeDebt)));
   $("#debt-edit-action").addEventListener("click", () => { close("debt-details"); openEditor(currentId); });
-  $("#debt-pay-action").addEventListener("click", openPayment);
+  $("#debt-pay-action").addEventListener("click", () => openPayment(accountSelect));
   $("#debt-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const name = $("#debt-name").value.trim();
@@ -197,7 +198,7 @@ export function initDebts() {
     if (!confirm(message)) return;
     if (persist(debts.filter((d) => d.id !== editingId))) close("debt-editor");
   });
-  $("#debt-payment-form").addEventListener("submit", (event) => {
+  paymentForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const debt = debts.find((d) => d.id === currentId);
     if (!debt) return;
