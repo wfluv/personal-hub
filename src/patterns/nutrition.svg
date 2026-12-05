@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="263" viewBox="0 0 370 263">
+  <defs>
+    <symbol id="cutlery" viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-3 2-4 5-4 9h4"/></symbol>
+    <symbol id="bowl" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0Zm6 9v1h6v-1M9 8c0-2 2-2 2-4m3 4c0-2 2-2 2-4"/></symbol>
+    <symbol id="pear" viewBox="0 0 24 24"><path d="M12 7c-3 0-3 4-5.5 6-4 4-1 8 5.5 8s9.5-4 5.5-8C15 11 15 7 12 7Zm0 0c0-3 2-4 4-4"/></symbol>
+  </defs>
+  <g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#cutlery" x="30" y="21" width="15" height="15" transform="rotate(-12 37 28)"/>
+    <use href="#pear" x="114" y="12" width="13" height="13" transform="rotate(10 120 18)"/>
+    <use href="#bowl" x="185" y="44" width="16" height="16" transform="rotate(-9 193 52)"/>
+    <use href="#cutlery" x="265" y="21" width="12" height="12" transform="rotate(9 271 27)"/>
+    <use href="#pear" x="338" y="57" width="15" height="15" transform="rotate(-5 345 64)"/>
+    <use href="#bowl" x="67" y="76" width="15" height="15" transform="rotate(10 74 83)"/>
+    <use href="#cutlery" x="131" y="93" width="12" height="12" transform="rotate(-12 137 99)"/>
+    <use href="#pear" x="234" y="87" width="14" height="14" transform="rotate(-9 241 94)"/>
+    <use href="#bowl" x="308" y="120" width="16" height="16" transform="rotate(8 316 128)"/>
+    <use href="#pear" x="13" y="132" width="13" height="13" transform="rotate(8 19 138)"/>
+    <use href="#cutlery" x="99" y="141" width="15" height="15" transform="rotate(-12 106 148)"/>
+    <use href="#bowl" x="165" y="117" width="13" height="13" transform="rotate(6 171 123)"/>
+    <use href="#cutlery" x="216" y="157" width="14" height="14" transform="rotate(12 223 164)"/>
+    <use href="#pear" x="275" y="172" width="15" height="15" transform="rotate(-8 282 179)"/>
+    <use href="#cutlery" x="340" y="193" width="13" height="13" transform="rotate(13 346 199)"/>
+    <use href="#bowl" x="55" y="184" width="16" height="16" transform="rotate(-10 63 192)"/>
+    <use href="#pear" x="114" y="210" width="14" height="14" transform="rotate(8 121 217)"/>
+    <use href="#cutlery" x="179" y="228" width="13" height="13" transform="rotate(-8 185 234)"/>
+    <use href="#bowl" x="241" y="212" width="15" height="15" transform="rotate(10 248 219)"/>
+    <use href="#pear" x="310" y="235" width="13" height="13" transform="rotate(-10 316 241)"/>
+    <use href="#cutlery" x="22" y="226" width="12" height="12" transform="rotate(8 28 232)"/>
+  </g>
+</svg>
