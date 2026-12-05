@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
     <link rel="stylesheet" href="./src/styles.css?v=round-cards-1" />
     <link rel="stylesheet" href="./src/workouts.css?v=round-cards-1" />
-    <link rel="stylesheet" href="./src/nutrition.css?v=round-cards-1" />
+    <link rel="stylesheet" href="./src/nutrition.css?v=dishes-1" />
   </head>
   <body>
     <div id="app">
@@ -161,7 +161,10 @@
                     </div>
                     <button class="nutrition-button" id="nutrition-next" type="button" aria-label="Next day">›</button>
                   </div>
-                  <button class="nutrition-button" id="nutrition-catalog-link" type="button">Products</button>
+                  <div class="nutrition-actions">
+                    <button class="nutrition-button" id="nutrition-catalog-link" type="button">Products</button>
+                    <button class="nutrition-button" id="nutrition-dishes-link" type="button">Dishes</button>
+                  </div>
                 </header>
                 <div class="nutrition-day-meals" id="nutrition-day-meals"></div>
                 <footer class="nutrition-day-total">Eaten <strong id="nutrition-day-total" aria-live="polite"></strong></footer>
@@ -173,6 +176,14 @@
                   <button class="section-action" id="nutrition-add" type="button">+ Add product</button>
                 </header>
                 <div id="nutrition-products" class="nutrition-grid"></div>
+              </section>
+              <section id="nutrition-dishes" aria-labelledby="nutrition-dishes-title" hidden>
+                <button class="nutrition-back" id="nutrition-dishes-back" type="button">‹ Day</button>
+                <header class="nutrition-heading nutrition-subheading">
+                  <h2 id="nutrition-dishes-title" tabindex="-1">Dishes</h2>
+                  <button class="section-action" id="nutrition-add-dish" type="button">+ Cook a batch</button>
+                </header>
+                <div id="nutrition-dish-list" class="nutrition-grid"></div>
               </section>
               <section id="nutrition-builder" aria-labelledby="nutrition-meal-title" hidden>
                 <button class="nutrition-back" id="nutrition-day-back" type="button">‹ Day</button>
@@ -318,7 +329,7 @@
       </form>
     </dialog>
     <script type="module" src="./src/main.js?v=debt-payment-form-2"></script>
-    <script type="module" src="./src/nutrition.js?v=meal-list-1"></script>
+    <script type="module" src="./src/nutrition.js?v=dishes-1"></script>
     <script type="module" src="./src/workouts.js?v=nutrition-1"></script>
   </body>
 </html>

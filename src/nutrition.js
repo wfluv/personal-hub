@@ -1,5 +1,5 @@
 import { cloudSession } from "./cloud.js?v=nutrition-1";
-import { eatMeal, eatenTotals, emptyWorkspace, getMeal, mealNames, mealTotals, nutrients, remaining, setPortion } from "./nutrition-model.js?v=meals-1";
+import { createDishBatch, dishComponents, setDishPortion, useSharedDishPortion, eatMeal, eatenTotals, emptyWorkspace, getMeal, mealNames, mealTotals, nutrients, remaining, setPortion } from "./nutrition-model.js?v=dishes-1";
 
 const byId = (id) => document.getElementById("nutrition-" + id);
 const page = document.querySelector(".page-nutrition");
@@ -101,6 +101,7 @@ function renderCatalog(workspace) {
   const products = byId("products");
   products.replaceChildren();
   for (const [id, product] of Object.entries(workspace.products)) {
+    if (product.cookedBatch) continue;
     const card = element("article", "", "nutrition-product-card");
     card.append(productInfo(product, display(product.kcal) + " kcal / 100 g · In stock " + display(product.stock) + " g"));
     const actions = element("div", "", "nutrition-actions");
@@ -123,7 +124,25 @@ function renderBuilder(workspace) {
   picker.replaceChildren();
   byId("meal-title").textContent = mealNames[mealKind];
   if (!meal.eaten) {
+    for (const [id, batch] of dishEntries(workspace)) {
+      const components = dishComponents(workspace, id);
+      const hasPortion = components.some(([key]) => meal.items[key]);
+      const inStock = components.every(([, product]) => product.stock >= product.pack);
+      // Keep planned portions editable even when stock is no longer sufficient.
+      if (!hasPortion && components.every(([, product]) => !product.stock)) continue;
+      const card = button("", () => {
+        if (hasPortion || !inStock) return dishPortionDialog(id, false);
+        return addDishPortion(id, card);
+      });
+      card.className = "nutrition-picker-card";
+      card.dataset.product = "dish:" + id;
+      card.append(productInfo(batch, "Cooked " + batch.cookedOn + " · " + componentAmounts(components)));
+      card.append(element("span", hasPortion ? "Edit portion" : inStock ? "+ Add serving" : "Choose grams", "nutrition-portion"));
+      picker.append(card);
+      if (focusedProduct === card.dataset.product) card.focus({ preventScroll: true });
+    }
     for (const [id, product] of Object.entries(workspace.products)) {
+      if (product.cookedBatch) continue;
       const portion = meal.items[id];
       const card = button("", () => portion ? portionDialog(id) : addPortion(id, card));
       card.className = "nutrition-picker-card";
@@ -136,7 +155,8 @@ function renderBuilder(workspace) {
     if (!picker.children.length) picker.append(element("p", "Add a product to start building this meal."));
   }
   byId("cart-bar").hidden = !items.length;
-  byId("cart-label").textContent = meal.eaten ? "View eaten meal" : "View meal · " + items.length;
+  const count = new Set(items.map((id) => workspace.products[id].cookedBatch ?? id)).size;
+  byId("cart-label").textContent = meal.eaten ? "View eaten meal" : "View meal · " + count;
   byId("cart-total").textContent = compactTotals(mealTotals(workspace, meal));
   if (cart.open) renderCart(workspace, meal);
 }
@@ -146,8 +166,29 @@ function renderCart(workspace, meal) {
   const list = byId("meal");
   list.replaceChildren();
   let short = false;
+  const shownBatches = new Set();
   for (const [id, grams] of Object.entries(meal.items)) {
     const product = workspace.products[id];
+    const batch = workspace.dishes?.[product.cookedBatch];
+    if (batch) {
+      if (shownBatches.has(product.cookedBatch)) continue;
+      shownBatches.add(product.cookedBatch);
+      const components = dishComponents(workspace, product.cookedBatch).filter(([key]) => meal.items[key]);
+      const line = element("div", "", "nutrition-row");
+      const info = element("div", "", "nutrition-product");
+      info.append(element("strong", batch.name), element("small", "Cooked " + batch.cookedOn));
+      for (const [key, cooked] of components) {
+        const used = meal.items[key];
+        const left = remaining(cooked, used);
+        short ||= !meal.eaten && left < 0;
+        const stock = left < 0 ? " · Missing " + display(-left) + " g" : " · After this meal " + display(left) + " g";
+        info.append(element("small", display(used) + " g " + cooked.componentLabel + (meal.eaten ? "" : stock)));
+      }
+      line.append(info);
+      if (!meal.eaten) line.append(button("Edit portion", () => dishPortionDialog(product.cookedBatch, false)));
+      list.append(line);
+      continue;
+    }
     const line = element("div", "", "nutrition-row");
     const info = element("div", "", "nutrition-product");
     info.append(element("strong", product.name + " · " + display(grams) + " g"));
@@ -179,9 +220,9 @@ function renderCart(workspace, meal) {
 
 function render() {
   byId("content").hidden = !row;
-  for (const name of ["overview", "catalog", "builder"]) byId(name).hidden = name !== screen;
+  for (const name of ["overview", "catalog", "dishes", "builder"]) byId(name).hidden = name !== screen;
   if (!row) {
-    for (const name of ["products", "picker", "meal", "totals", "day-meals"]) byId(name).replaceChildren();
+    for (const name of ["products", "dish-list", "picker", "meal", "totals", "day-meals"]) byId(name).replaceChildren();
     byId("day-total").textContent = "";
     byId("cart-total").textContent = "";
     return;
@@ -190,6 +231,7 @@ function render() {
   if (screen === "overview") renderOverview(workspace);
   if (screen === "catalog") renderCatalog(workspace);
   if (screen === "builder") renderBuilder(workspace);
+  if (screen === "dishes") renderDishes(workspace);
 }
 
 function showScreen(next, focus = true) {
@@ -197,7 +239,7 @@ function showScreen(next, focus = true) {
   byId("action-error").textContent = "";
   render();
   if (!row) return;
-  const title = { overview: "day-title", catalog: "catalog-title", builder: "meal-title" }[next];
+  const title = { overview: "day-title", catalog: "catalog-title", dishes: "dishes-title", builder: "meal-title" }[next];
   page.closest(".main-content").scrollTop = 0;
   if (focus) byId(title).focus({ preventScroll: true });
 }
@@ -416,6 +458,9 @@ date.addEventListener("change", () => {
 byId("prev").addEventListener("click", () => moveDay(-1));
 byId("next").addEventListener("click", () => moveDay(1));
 byId("catalog-link").addEventListener("click", openCatalog);
+byId("dishes-link").addEventListener("click", () => showScreen("dishes"));
+byId("dishes-back").addEventListener("click", () => showScreen("overview"));
+byId("add-dish").addEventListener("click", cookDialog);
 byId("builder-catalog").addEventListener("click", openCatalog);
 byId("catalog-back").addEventListener("click", () => showScreen(catalogReturn));
 byId("day-back").addEventListener("click", () => {
@@ -464,3 +509,135 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) void
 window.addEventListener("online", () => void refresh());
 window.setInterval(() => { if (!document.hidden) void refresh(); }, 12000);
 void refresh();
+
+function dishEntries(workspace) {
+  return Object.entries(workspace.dishes ?? {}).sort(([, a], [, b]) => b.cookedOn.localeCompare(a.cookedOn));
+}
+
+function componentAmounts(components) {
+  return components.map(([, p]) => p.componentLabel + " " + display(p.stock) + " g left").join(" · ");
+}
+
+function renderDishes(workspace) {
+  const list = byId("dish-list");
+  list.replaceChildren();
+  for (const [id, batch] of dishEntries(workspace)) {
+    const components = dishComponents(workspace, id);
+    const card = element("article", "", "nutrition-product-card");
+    card.append(productInfo(batch, "Cooked " + batch.cookedOn + " · " + componentAmounts(components)));
+    const actions = element("div", "", "nutrition-actions");
+    const shared = button("Deduct shared portion", () => dishPortionDialog(id, true));
+    shared.disabled = components.every(([, p]) => !p.stock);
+    actions.append(shared);
+    card.append(actions);
+    list.append(card);
+  }
+  if (!list.children.length) list.append(element("p", "Cook a batch once, then add a serving to any meal."));
+}
+
+function addDishPortion(id, card) {
+  const day = date.value, kind = mealKind;
+  const output = byId("action-error");
+  output.textContent = "";
+  card.setAttribute("aria-busy", "true");
+  void commit((workspace) => {
+    const components = dishComponents(workspace, id);
+    setDishPortion(workspace, day, kind, id, Object.fromEntries(components.map(([key, p]) => [key, p.pack])));
+  }).catch((error) => { output.textContent = error.message; })
+    .finally(() => card.removeAttribute("aria-busy"));
+}
+
+function dishPortionDialog(id, shared) {
+  const day = date.value, kind = mealKind;
+  const workspace = row.workspace;
+  const components = dishComponents(workspace, id);
+  const items = getMeal(workspace, day, kind).items;
+  const editing = components.some(([key]) => items[key]);
+  const fields = [element("p", shared
+    ? "For someone else: deduct from shared stock without adding to your daily totals."
+    : "Set grams per component. Zero removes that component from this meal.")];
+  for (const [index, [key, product]] of components.entries()) {
+    fields.push(quantity("component-" + index, product.componentLabel + " (g) · " + display(product.stock) + " g left",
+      shared ? 0 : editing ? items[key] ?? 0 : Math.min(product.pack, product.stock)));
+  }
+  showForm(workspace.dishes[id].name, fields, (values) => commit((current) => {
+    const amounts = Object.fromEntries(components.map(([key], i) => [key, Number(values.get("component-" + i))]));
+    if (shared) useSharedDishPortion(current, id, amounts);
+    else setDishPortion(current, day, kind, id, amounts);
+  }));
+}
+
+function cookDialog() {
+  const products = Object.entries(row.workspace.products).filter(([, p]) => !p.cookedBatch);
+  if (!products.length) {
+    showScreen("catalog");
+    catalogReturn = "dishes";
+    return;
+  }
+  const groups = element("div", "", "nutrition-cook-groups");
+  const addGroup = button("Add separately weighed component", () => addComponent(""));
+  addGroup.className = "nutrition-button";
+  let serial = 0;
+  function addComponent(defaultLabel) {
+    if (groups.children.length >= 8) return;
+    const i = serial++;
+    const group = element("fieldset", "", "nutrition-cook-component");
+    const ingredients = element("div", "", "nutrition-cook-ingredients");
+    ingredients.dataset.ingredients = "";
+    group.dataset.component = i;
+    let ingredientSerial = 0;
+    const addIngredient = button("Add ingredient", () => appendIngredient());
+    addIngredient.className = "nutrition-button";
+    function appendIngredient() {
+      if (ingredients.children.length >= 20) return;
+      const key = "raw-" + i + "-" + ingredientSerial++;
+      const line = element("div", "", "nutrition-cook-ingredient");
+      line.dataset.ingredient = key;
+      const label = element("label", "Product from stock", "field-label");
+      const picker = element("select", "", "shift-input");
+      picker.name = key; picker.id = "nutrition-field-" + key; picker.required = true;
+      label.htmlFor = picker.id;
+      picker.append(new Option("Choose a product", ""));
+      for (const [id, product] of products)
+        picker.append(new Option(product.name + " · " + display(product.stock) + " g", id));
+      line.append(label, picker, quantity(key + "-grams", "Ingredient weight (g)"));
+      const remove = button("Remove ingredient", () => {
+        if (ingredients.children.length > 1) line.remove();
+        addIngredient.disabled = false;
+      });
+      remove.className = "nutrition-button";
+      line.append(remove);
+      ingredients.append(line);
+      addIngredient.disabled = ingredients.children.length >= 20;
+    }
+    const removeGroup = button("Remove component", () => {
+      if (groups.children.length > 1) group.remove();
+      addGroup.disabled = false;
+    });
+    removeGroup.className = "nutrition-button";
+    group.append(element("legend", "Cooked component"),
+      field("label-" + i, "Component name", { value: defaultLabel, maxLength: 80, required: true }),
+      quantity("yield-" + i, "Total weight after cooking (g)"),
+      quantity("serving-" + i, "Your usual portion (g)"),
+      ingredients, addIngredient, removeGroup);
+    groups.append(group);
+    appendIngredient();
+    addGroup.disabled = groups.children.length >= 8;
+  }
+  addComponent("Whole dish");
+  showForm("Cook a batch", [
+    element("p", "Use one component for a mixed dish. Add a separate component if you weigh it separately, such as rice. Saving uses the ingredients from Products."),
+    field("name", "Dish name", { required: true, maxLength: 80 }),
+    field("cooked", "Cooking date", { type: "date", required: true, value: today() }), groups, addGroup
+  ], (values) => commit((workspace) => {
+    const components = [...groups.children].map((group) => {
+      const i = group.dataset.component;
+      const ingredients = [...group.querySelectorAll("[data-ingredient]")].map((line) => ({
+        id: values.get(line.dataset.ingredient), grams: Number(values.get(line.dataset.ingredient + "-grams"))
+      }));
+      return { label: values.get("label-" + i), yieldGrams: Number(values.get("yield-" + i)),
+        servingGrams: Number(values.get("serving-" + i)), ingredients };
+    });
+    createDishBatch(workspace, { id: crypto.randomUUID(), name: values.get("name"), cookedOn: values.get("cooked"), components });
+  }));
+}

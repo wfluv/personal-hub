@@ -197,3 +197,18 @@
   from { opacity: .7; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.nutrition-cook-groups, .nutrition-cook-ingredients {
+  display: grid;
+  gap: 12px;
+}
+.nutrition-cook-component, .nutrition-cook-ingredient {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border, #666);
+  border-radius: 12px;
+}
+.nutrition-cook-component .nutrition-button, .nutrition-cook-ingredient .nutrition-button { justify-self: start; }
