@@ -23,6 +23,78 @@ let debts = getStoredDebts();
 let currentId = null;
 let editingId = null;
 let ready = false;
+let reordering = false;
+const ORDER_KEY = "personal-hub:debt-card-order:v1";
+function readOrder() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ORDER_KEY));
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : [];
+  } catch { return []; }
+}
+let order = readOrder();
+
+export function orderedDebtIds(ids, preferred) {
+  const available = new Set(ids);
+  return [...preferred.filter((id) => available.delete(id)), ...available];
+}
+export function moveDebtId(ids, id, target) {
+  const from = ids.indexOf(id);
+  if (from < 0 || target < 0 || target >= ids.length || target === from) return ids;
+  const next = [...ids];
+  next.splice(from, 1);
+  next.splice(target, 0, id);
+  return next;
+}
+function applyOrder(ids, id, target, focusAction) {
+  const next = moveDebtId(ids, id, target);
+  if (next === ids) return;
+  order = next;
+  let stored = true;
+  try { localStorage.setItem(ORDER_KEY, JSON.stringify(order)); }
+  catch { stored = false; }
+  renderDebts();
+  const tile = [...$("#debts-list").children].find((item) => item.dataset.debtId === id);
+  if (focusAction) {
+    const control = tile?.querySelector('[data-move="' + focusAction + '"]:not(:disabled)')
+      ?? tile?.querySelector("button[data-move]:not(:disabled)");
+    control?.focus();
+  }
+  const name = debts.find((debt) => debt.id === id)?.name ?? "Card";
+  $("#debt-order-status").textContent = name + " moved to " + (target + 1) + " of " + ids.length
+    + (stored ? "." : ". This device couldn't save the order.");
+}
+
+function attachGrip(grip, tile, ids, id) {
+  let drag;
+  function clean() {
+    drag?.over?.classList.remove("is-drop-target");
+    tile.classList.remove("is-dragging");
+    drag = null;
+  }
+  grip.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+    grip.setPointerCapture(event.pointerId);
+  });
+  grip.addEventListener("pointermove", (event) => {
+    if (!drag || drag.pointer !== event.pointerId) return;
+    if (!drag.active && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+    drag.active = true;
+    tile.classList.add("is-dragging");
+    const over = document.elementFromPoint(event.clientX, event.clientY)?.closest(".debt-tile");
+    drag.over?.classList.remove("is-drop-target");
+    drag.over = over && over !== tile ? over : null;
+    drag.over?.classList.add("is-drop-target");
+  });
+  grip.addEventListener("pointerup", (event) => {
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const target = drag.over?.dataset.debtId;
+    clean();
+    if (target) applyOrder(ids, id, ids.indexOf(target));
+  });
+  grip.addEventListener("pointercancel", clean);
+  grip.addEventListener("lostpointercapture", clean);
+}
 function persist(next) {
   const previous = debts;
   try {
@@ -57,21 +129,35 @@ export function renderDebts() {
   $("#debts-remaining").textContent = money(outstanding / 100);
   $("#debts-monthly").textContent = money(monthly / 100);
   $("#debts-empty").hidden = debts.length > 0;
-  for (const debt of debts) {
+  if (debts.length < 2) reordering = false;
+  const reorder = $("#debt-reorder");
+  reorder.hidden = debts.length < 2;
+  reorder.textContent = reordering ? "Done" : "Reorder";
+  reorder.setAttribute("aria-pressed", String(reordering));
+  $("#debt-order-note").hidden = !reordering;
+  const byId = new Map(debts.map((debt) => [debt.id, debt]));
+  const ids = orderedDebtIds(byId.keys(), order);
+  for (const [index, id] of ids.entries()) {
+    const debt = byId.get(id);
     const balance = remaining(debt);
     const total = debt.totalCents;
     const repaid = Math.min(total, paidCents(debt));
     const progress = Math.min(100, Math.round((repaid / total) * 10000) / 100);
-    const card = node("button", "debt-card");
-    card.type = "button";
-    card.setAttribute("aria-label", debt.name + ", " + money(balance / 100) + " remaining. View details.");
+    const tile = node("div", "debt-tile");
+    tile.dataset.debtId = id;
+    const card = node(reordering ? "div" : "button", "debt-card");
+    tile.append(card);
+    if (!reordering) {
+      card.type = "button";
+      card.setAttribute("aria-label", debt.name + ", " + money(balance / 100) + " remaining. View details.");
+    }
     const top = node("div", "debt-card-top");
     const title = node("div", "debt-card-title", debt.name);
     const type = node("span", "debt-type-label", debt.type === "credit" ? "Credit" : "Debt");
     const right = node("span", "debt-progress-values", money(repaid / 100) + " / " + money(total / 100));
     const nameGroup = node("div", "debt-name-group");
     nameGroup.append(title, type);
-    top.append(nameGroup, right);
+    top.append(nameGroup);
     const bar = node("div", "debt-progress-track");
     bar.setAttribute("role", "progressbar");
     bar.setAttribute("aria-valuemin", "0");
@@ -81,12 +167,29 @@ export function renderDebts() {
     const fill = node("div", "debt-progress-fill");
     fill.style.width = progress + "%";
     bar.append(fill);
-    const foot = node("div", "debt-card-bottom");
-    foot.append(node("span", "", money(balance / 100) + " remaining"),
-      node("span", "", money(debt.monthlyCents / 100) + " / month"));
-    card.append(top, bar, foot);
-    card.addEventListener("click", () => openDetails(debt.id));
-    list.append(card);
+    const amount = node("div", "debt-card-amount", money(balance / 100));
+    amount.append(node("small", "", "remaining"));
+    card.append(top, amount, bar, right);
+    if (!reordering) {
+      card.addEventListener("click", () => openDetails(debt.id));
+    } else {
+      const tools = node("div", "debt-move-tools");
+      const grip = node("span", "debt-grip", "⠿");
+      grip.setAttribute("aria-hidden", "true");
+      attachGrip(grip, tile, ids, id);
+      tools.append(grip);
+      for (const [action, step, symbol] of [["earlier", -1, "↑"], ["later", 1, "↓"]]) {
+        const control = node("button", "debt-move-button", symbol);
+        control.type = "button";
+        control.dataset.move = action;
+        control.disabled = index + step < 0 || index + step >= ids.length;
+        control.setAttribute("aria-label", "Move " + debt.name + " " + action);
+        control.addEventListener("click", () => applyOrder(ids, id, index + step, action));
+        tools.append(control);
+      }
+      tile.append(tools);
+    }
+    list.append(tile);
   }
 }
 function close(id) { const dialog = $("#" + id); if (dialog.open) dialog.close(); }
@@ -161,6 +264,14 @@ export function initDebts() {
   const accountSelect = paymentForm.querySelector("#debt-payment-account");
   for (const [id, label] of ACCOUNTS) accountSelect.add(new Option(label, id));
   accountSelect.add(new Option("Already reflected in balance", ""));
+  $("#debt-reorder").addEventListener("click", () => {
+    reordering = !reordering;
+    $("#debt-order-status").textContent = "";
+    renderDebts();
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key === ORDER_KEY) { order = readOrder(); renderDebts(); }
+  });
   $("#debt-add").addEventListener("click", () => openEditor());
   document.querySelectorAll("[data-close-debt]").forEach((button) =>
     button.addEventListener("click", () => close(button.dataset.closeDebt)));

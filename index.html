@@ -8,7 +8,7 @@
     <title>Personal Hub</title>
     <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
-    <link rel="stylesheet" href="./src/styles.css?v=round-cards-1" />
+    <link rel="stylesheet" href="./src/styles.css?v=debt-grid-1" />
     <link rel="stylesheet" href="./src/workouts.css?v=round-cards-1" />
     <link rel="stylesheet" href="./src/nutrition.css?v=dishes-1" />
   </head>
@@ -131,8 +131,13 @@
                   <div class="debt-grand-total" id="debts-remaining">€0.00</div>
                   <div class="debt-monthly-summary"><span>Monthly payments</span><strong id="debts-monthly">€0.00</strong></div>
                 </div>
-                <button class="debt-add-button" id="debt-add" type="button" aria-label="Add debt" title="Add debt">+</button>
+                <div class="debt-toolbar">
+                  <button class="debt-order-button" id="debt-reorder" type="button" aria-pressed="false" aria-controls="debts-list" hidden>Reorder</button>
+                  <button class="debt-add-button" id="debt-add" type="button" aria-label="Add debt" title="Add debt">+</button>
+                </div>
               </header>
+              <p class="debt-order-note" id="debt-order-note" hidden>Drag by the grip, or use the arrows. The order is saved on this device.</p>
+              <p class="debt-order-status" id="debt-order-status" aria-live="polite"></p>
               <div class="debts-list" id="debts-list"></div>
               <p class="debts-empty" id="debts-empty">No debts yet. Add your first debt or credit.</p>
             </div>
@@ -328,7 +333,7 @@
         <p class="debt-form-error" id="nutrition-error" role="alert"></p>
       </form>
     </dialog>
-    <script type="module" src="./src/main.js?v=debt-payment-form-2"></script>
+    <script type="module" src="./src/main.js?v=debt-grid-1"></script>
     <script type="module" src="./src/nutrition.js?v=dishes-1"></script>
     <script type="module" src="./src/workouts.js?v=nutrition-1"></script>
   </body>

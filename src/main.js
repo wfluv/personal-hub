@@ -1,5 +1,5 @@
 import { initFinance, refreshFinance } from "./finance.js?v=debt-balance-1";
-import { initDebts, refreshDebts } from "./debts.js?v=debt-payment-form-2";
+import { initDebts, refreshDebts } from "./debts.js?v=debt-grid-1";
 import { initializeCloud, queueCloudDiff, synchronize, signIn, signUp, signOut, sendPasswordReset, updatePassword } from "./cloud.js?v=nutrition-1";
 const root = document.querySelector("#app");
 

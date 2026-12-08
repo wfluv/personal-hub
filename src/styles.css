@@ -570,3 +570,39 @@ button { font: inherit; }
 .allocation-actions button { padding: 10px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); text-align: left; font-size: 12px; cursor: pointer; }
 .allocation-actions button:hover { background: var(--hover); color: var(--text); }
 .allocation-row span:last-child { overflow-wrap: anywhere; text-align: right; }
+
+/* Debts: compact cards, with a separate touch-friendly arrangement mode. */
+.debt-toolbar { display: flex; align-items: center; gap: 8px; }
+.debt-order-button, .debt-move-button {
+  min-height: 44px; padding: 0 11px; border: 1px solid var(--border);
+  border-radius: 999px; background: var(--surface); color: inherit; cursor: pointer; touch-action: manipulation;
+}
+.debt-order-button[hidden], .debt-order-note[hidden] { display: none; }
+.debt-order-button[aria-pressed="true"] { border-color: #edbe79; color: #edbe79; }
+.debt-order-note { margin: 0 0 12px; color: #b4b8ba; font-size: 13px; }
+.debt-order-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.debts-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 188px), 1fr)); align-items: stretch; }
+.debt-tile { min-width: 0; display: flex; flex-direction: column; border-radius: 28px; }
+.debt-card {
+  flex: 1; min-height: 135px; padding: 15px; gap: 8px; grid-template-rows: 1fr auto auto auto;
+  border-radius: 28px; background: radial-gradient(ellipse at 18% 0%, #3b3427 0%, transparent 75%), var(--surface);
+}
+.debt-card-amount { color: #f1f2f1; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.debt-card-amount small { display: block; color: #afb3b4; font-weight: 400; font-size: 11px; }
+.debt-move-tools { display: flex; align-items: center; justify-content: center; gap: 4px; padding-top: 5px; }
+.debt-move-button { min-width: 44px; }
+.debt-move-button:disabled { opacity: .35; cursor: default; }
+.debt-grip {
+  display: grid; place-items: center; min-width: 44px; height: 44px; font-size: 24px;
+  color: #edbe79; touch-action: none; user-select: none; cursor: grab;
+}
+.debt-tile.is-dragging { opacity: .55; }
+.debt-tile.is-drop-target { outline: 2px solid #edbe79; outline-offset: -2px; }
+@media (max-width: 600px) {
+  .debts-top { gap: 8px; flex-wrap: wrap; }
+  .debts-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .debt-card { padding: 11px; }
+}
+@media (max-width: 330px) {
+  .debts-list { grid-template-columns: minmax(0, 1fr); }
+}
