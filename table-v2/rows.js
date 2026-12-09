@@ -2,7 +2,7 @@
 (() => {
   const d = document, grid = d.querySelector('#column-grid'), button = d.querySelector('#add-row');
   if (!grid || !button || !grid.tBodies[0]) return;
-  const body = grid.tBodies[0], error = d.querySelector('#row-save-error');
+  const body = grid.tBodies[0], error = d.querySelector('#row-save-error'), ledger = window.HubLedger;
   const key = 'hub2.table.entries.v1', minRows = body.rows.length, maxRows = 250, maxLength = 500;
   function read() {
     try {
@@ -30,13 +30,33 @@
     Array.from(row.cells).forEach((cell,c) => {
       if (cell.classList.contains('grid-extension') || cell.firstElementChild) return;
       const input = d.createElement('input');
-      input.type='text'; input.maxLength=maxLength; input.autocomplete='off'; input.className='grid-cell-input';
-      input.setAttribute('aria-label','Строка '+(r+1)+', столбец '+(c+1));
-      input.value = rows[r]?.[c] ?? '';
+      const value=rows[r]?.[c] ?? '';
+      const normalizedDate=c===0 ? ledger.isoDate(value) : null;
+      input.type=c===0 && (!value || normalizedDate) ? 'date' : 'text';
+      input.maxLength=c===1 ? 25 : maxLength;
+      input.autocomplete='off';
+      input.className='grid-cell-input';
+      const headings=['Дата','Сумма','Категория'];
+      input.setAttribute('aria-label',(headings[c] || 'Столбец '+(c+1))+', строка '+(r+1));
+      if(c===1){input.inputMode='text';input.title='Доход: 50; расход: -12,50';input.placeholder='±0,00';input.classList.add('ledger-amount');}
+      if(c===2)input.setAttribute('list','ledger-categories');
+      if(c===0){input.classList.add('ledger-date');input.title='Дата операции';}
+      input.value = normalizedDate || value;
       cell.append(input);
+      const markValidity=()=>{
+        if(c>1)return;
+        const valid=!input.value || (c===0 ? ledger.isoDate(input.value)!==null : ledger.parseCents(input.value)!==null);
+        if(valid) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid','true');
+      };
+      markValidity();
       input.addEventListener('input', () => {
-        rows[r][c] = input.value; persist();
+        rows[r][c] = input.value; markValidity(); persist(); ledger.update(rows);
       });
+      if(c===0 && input.type==='text') input.addEventListener('change',()=>{
+        const valid=ledger.isoDate(input.value);
+        if(!input.value || valid){input.type='date';input.value=valid || '';rows[r][c]=input.value;persist();ledger.update(rows);}
+      });
+      if(c===2)input.addEventListener('change',()=>ledger.updateCategories(rows));
       input.addEventListener('keydown', event => {
         if (event.key !== 'Enter' || event.isComposing) return;
         event.preventDefault();
@@ -61,4 +81,5 @@
   button.hidden=false;
   button.disabled=rows.length>=maxRows;
   button.addEventListener('click',()=>addRow());
+  ledger.initialize(rows);
 })();

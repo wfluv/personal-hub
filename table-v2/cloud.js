@@ -3,7 +3,7 @@
   const d=document, form=d.querySelector('#auth-form'), authStatus=d.querySelector('#auth-status'), root=d.querySelector('#workspace');
   const status=d.querySelector('#cloud-status'), retry=d.querySelector('#save-retry'), signOut=d.querySelector('#sign-out');
   const db=window.supabase.createClient(window.HubConfig.url,window.HubConfig.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-  const allowed=new Set(['hub2.table.column-layout.v1','hub2.table.entries.v1']);
+  const allowed=new Set(['hub2.table.column-layout.v1','hub2.table.entries.v1','hub2.table.opening-balance.v1']);
   let uid, revision=0, state={}, dirty=false, conflict=false, busy, timer;
   const message=(text,canRetry=false)=>{status.textContent=text;retry.hidden=!canRetry;status.parentElement.hidden=!text&&!canRetry;};
   function dataError(error) {
@@ -72,8 +72,8 @@
     revision=load.data?.revision ?? 0;
     state=Object.fromEntries([...allowed].filter(k=>typeof load.data?.payload?.[k]==='string').map(k=>[k,load.data.payload[k]]));
     root.hidden=false;
-    await import('./columns.js');
-    await import('./rows.js');
+    await import('./columns.js?v=ledger1');
+    await import('./rows.js?v=ledger1');
     d.querySelector('#sign-in').hidden=true;
     signOut.hidden=false;
     message(revision?'Сохранено в облаке':'');

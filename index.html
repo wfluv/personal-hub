@@ -8,11 +8,12 @@
 <title>Таблица · Personal Hub</title>
 <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3">
-<link rel="stylesheet" href="table-v2/table.css?v=table-controls">
+<link rel="stylesheet" href="table-v2/table.css?v=ledger1">
 <script src="table-v2/table.js" defer></script>
 <script src="table-v2/vendor/supabase-2.120.0.js" defer></script>
 <script src="table-v2/config.js" defer></script>
-<script src="table-v2/cloud.js?v=table-controls" defer></script>
+<script src="table-v2/ledger.js?v=ledger1" defer></script>
+<script src="table-v2/cloud.js?v=ledger1" defer></script>
 </head>
 <body>
 <section id="sign-in" class="auth-pane" aria-labelledby="auth-heading">
@@ -28,12 +29,18 @@
 <header class="top">
 <div class="account">
 <button id="total" type="button" aria-expanded="false" aria-controls="breakdown">
-<span>Общий счёт</span><strong>—</strong>
+<span>Общий счёт</span><strong id="account-total">—</strong>
 </button>
 <section id="breakdown" aria-labelledby="breakdown-label" hidden>
-<p id="breakdown-label">Деньги по счетам</p>
+<p id="breakdown-label">Расчёт общего счёта</p>
 
-<p class="sample">Расчёт баланса ещё не подключён.</p>
+<form id="opening-form" class="opening-form">
+<label for="opening-amount">Стартовый остаток, €</label>
+<div class="opening-input"><input id="opening-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required maxlength="20"><button type="submit">Сохранить</button></div>
+<p class="sample">Укажи остаток до операций, которые внесёшь в таблицу.</p>
+<p id="opening-status" class="sample" role="status" hidden></p>
+</form>
+<dl class="ledger-summary"><div><dt>Доходы</dt><dd id="ledger-in">0,00 €</dd></div><div><dt>Расходы</dt><dd id="ledger-out">0,00 €</dd></div></dl>
 </section>
 </div>
 <button class="home-placeholder" type="button" disabled aria-label="Главная (пока недоступна)" title="Главная появится позже"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg></button>
@@ -49,6 +56,8 @@
 </tbody></table></div>
 <button type="button" id="add-row" aria-label="Добавить строку" title="Добавить строку" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <p class="demo" hidden><span id="cloud-status" role="status"></span> <button type="button" id="save-retry" hidden>Повторить</button></p>
+<p id="ledger-pending" class="sample ledger-pending" role="status" hidden></p>
+<datalist id="ledger-categories"></datalist>
 <p id="row-save-error" class="save-error" role="status" hidden></p>
 </main>
 <dialog id="column-picker" aria-labelledby="picker-title">

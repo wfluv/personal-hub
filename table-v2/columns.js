@@ -27,6 +27,7 @@
     tool:['Инструмент','M21 5l-4 4-3-3 4-4a6 6 0 0 0-7 8l-8 8a2 2 0 0 0 3 3l8-8a6 6 0 0 0 7-8z'],
     heart:['Сердце','M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13z'],
     plant:['Растение','M5 12h14l-2 8H7zm7 0V6m0 4C7 10 5 7 5 3c4 0 7 2 7 7zm0 0c0-5 3-7 7-7 0 4-2 7-7 7z'],
+    tag:['Ярлык','M3 4h8l10 10-7 7L4 11zM8 8h.1'],
     calendar:['Календарь','M4 6h16v15H4zM4 10h16M8 3v5m8-5v5m-8 6h3m3 0h2'],
     home:['Дом','M2 11l10-8 10 8M5 10v10h5v-6h4v6h5V10'],
     basket:['Корзина','M3 10h18l-2 10H5zm4 0 4-6m6 6-4-6m-5 9v4m4-4v4m4-4v4'],
@@ -48,7 +49,7 @@
   const layout = [];
   function readColumn(i, fallback) {
     const item = Array.isArray(saved) && saved[i] && typeof saved[i] === 'object' ? saved[i] : {};
-    return {width:clamp(Number.isFinite(item.width) ? item.width : fallback), icon:keys.includes(item.icon) ? item.icon : 'plus', color:Number.isInteger(item.color) && colors[item.color] ? item.color : 0};
+    return {width:clamp(Number.isFinite(item.width) ? item.width : fallback), icon:keys.includes(item.icon) ? item.icon : (['calendar','coin','tag'][i] || 'plus'), color:Number.isInteger(item.color) && colors[item.color] ? item.color : 0};
   }
   function appendCells() {
     const col = d.createElement('col'), header = d.createElement('th');
@@ -64,7 +65,7 @@
   const count = Math.max(headers.length, Array.isArray(saved) ? Math.min(saved.length,maxColumns) : 0);
   for (let i=0; i<count; i++) {
     if (i>=headers.length) appendCells();
-    layout.push(readColumn(i,defaults[i] ? available*defaults[i] : newWidth));
+    layout.push(readColumn(i,defaults[i] ? Math.max(i===0 ? 120 : min,available*defaults[i]) : newWidth));
   }
   const persist = () => { try { window.HubState.setItem(storageKey,JSON.stringify(layout)); } catch {} };
   const buttons = [], grips = [];
@@ -79,6 +80,7 @@
     btn.style.color = item.icon === 'plus' ? '' : colors[item.color][1];
     btn.replaceChildren(makeIcon(item.icon));
     btn.setAttribute('aria-label','Значок столбца '+(i+1)+(item.icon === 'plus' ? '' : ': '+icons[item.icon][0]));
+    btn.title=['Дата · выбрать значок','Сумма · выбрать значок','Категория · выбрать значок'][i] || 'Выбрать значок';
   };
   const renderPicker = () => {
     preview.replaceChildren(makeIcon(draft.icon)); preview.style.color = colors[draft.color][1];
