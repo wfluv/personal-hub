@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="263" viewBox="0 0 370 263">
+  <defs>
+    <symbol id="first" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18m-11 0v2h4v-2"/></symbol>
+    <symbol id="second" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </defs>
+  <g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#first" x="29" y="25" width="15" height="15" transform="rotate(-9 36.5 32.5)"/>
+  <use href="#second" x="111" y="14" width="13" height="13" transform="rotate(9 117.5 20.5)"/>
+  <use href="#first" x="183" y="44" width="16" height="16" transform="rotate(-14 191 52)"/>
+  <use href="#second" x="268" y="21" width="12" height="12" transform="rotate(7 274 27)"/>
+  <use href="#first" x="334" y="63" width="16" height="16" transform="rotate(5 342 71)"/>
+  <use href="#second" x="70" y="75" width="15" height="15" transform="rotate(12 77.5 82.5)"/>
+  <use href="#first" x="132" y="94" width="12" height="12" transform="rotate(-7 138 100)"/>
+  <use href="#second" x="233" y="89" width="14" height="14" transform="rotate(-4 240 96)"/>
+  <use href="#first" x="312" y="119" width="15" height="15" transform="rotate(-9 319.5 126.5)"/>
+  <use href="#second" x="12" y="127" width="13" height="13" transform="rotate(8 18.5 133.5)"/>
+  <use href="#first" x="92" y="142" width="15" height="15" transform="rotate(-12 99.5 149.5)"/>
+  <use href="#second" x="162" y="123" width="15" height="15" transform="rotate(5 169.5 130.5)"/>
+  <use href="#first" x="216" y="160" width="14" height="14" transform="rotate(11 223 167)"/>
+  <use href="#second" x="278" y="174" width="16" height="16" transform="rotate(-8 286 182)"/>
+  <use href="#first" x="337" y="191" width="12" height="12" transform="rotate(13 343 197)"/>
+  <use href="#second" x="51" y="183" width="16" height="16" transform="rotate(5 59 191)"/>
+  <use href="#first" x="116" y="207" width="14" height="14" transform="rotate(-13 123 214)"/>
+  <use href="#second" x="179" y="223" width="13" height="13" transform="rotate(8 185.5 229.5)"/>
+  <use href="#first" x="241" y="211" width="15" height="15" transform="rotate(6 248.5 218.5)"/>
+  <use href="#second" x="302" y="234" width="14" height="14" transform="rotate(-11 309 241)"/>
+  <use href="#first" x="17" y="230" width="13" height="13" transform="rotate(5 23.5 236.5)"/>
+  </g>
+</svg>

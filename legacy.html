@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#293642" />
+    <meta name="description" content="Personal Hub — finances, work and workouts in one place." />
+    <title>Personal Hub</title>
+    <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3" />
+    <link rel="stylesheet" href="./src/styles.css?v=debt-grid-1" />
+    <link rel="stylesheet" href="./src/workouts.css?v=round-cards-1" />
+    <link rel="stylesheet" href="./src/nutrition.css?v=dishes-1" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="app-layout">
+        <aside class="sidebar" aria-label="Main navigation">
+          <nav class="navigation">
+            <button class="nav-button is-active" type="button" data-page="finances" aria-label="Finances" aria-current="page" title="Finances">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"></rect><path d="M3.5 9h17M16 14h.01"></path></svg>
+              <span class="nav-label" aria-hidden="true">Finances</span>
+            </button>
+            <button class="nav-button" type="button" data-page="work" aria-label="Work" title="Work">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"></rect><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12h18M10 12v2h4v-2"></path></svg>
+              <span class="nav-label" aria-hidden="true">Work</span>
+            </button>
+            <button class="nav-button" type="button" data-page="debts" aria-label="Debts & Credits" title="Debts & Credits">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect><path d="M7 9h10M7 13h6"></path></svg>
+              <span class="nav-label" aria-hidden="true">Debts</span>
+            </button>
+            <button class="nav-button" type="button" data-page="workouts" aria-label="Food & Body" title="Food & Body">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M3 12h2m14 0h2"/><rect x="5" y="6" width="4" height="12" rx="1.5"/><rect x="15" y="6" width="4" height="12" rx="1.5"/></svg>
+              <span class="nav-label" aria-hidden="true">Body</span>
+            </button>
+            <button class="nav-button" type="button" data-page="nutrition" aria-label="Nutrition" title="Nutrition">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 21V3c-3 2-4 5-4 9h4"/></svg>
+              <span class="nav-label" aria-hidden="true">Nutrition</span>
+            </button>
+          </nav>
+          <button class="cloud-access" id="cloud-access" type="button" title="Cloud sync" aria-label="Cloud sync">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-1.3-9.8A6.5 6.5 0 0 1 18 9.3 4.5 4.5 0 0 1 18.5 18H7Z"></path></svg>
+            <span class="cloud-indicator" id="cloud-indicator"></span>
+          </button>
+        </aside>
+
+        <main class="main-content">
+          <section class="page page-finances" data-view="finances" aria-label="Finances">
+            <header class="section-header">
+              <h1>Finances</h1>
+              <button class="section-action" id="add-income" type="button">+ Add income</button>
+            </header>
+            <div class="balance-wrap">
+              <div class="balance-control">
+                <button class="allocation-trigger" type="button" aria-label="Show account balances" aria-expanded="false" aria-controls="allocation-popover">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+                </button>
+                <div class="balance-amount" aria-label="Total balance">€0.00</div>
+              </div>
+
+              <section class="allocation-popover" id="allocation-popover" aria-label="Account balances" hidden>
+                <div class="popover-heading">Accounts</div>
+                <div class="allocation-list" id="finance-allocation"></div>
+                <div class="allocation-actions"><button id="set-balances" type="button">Set current balances</button></div>
+              </section>
+            </div>
+            <div class="budget-section">
+              <header class="budget-heading"><h2>Monthly budgets</h2><input id="budget-month" type="month" aria-label="Budget month" required /></header>
+              <div class="budget-islands" id="finance-budgets"></div>
+              <p class="debt-form-error" id="finance-error" role="alert"></p>
+            </div>
+          </section>
+
+          <section class="page page-work" data-view="work" aria-label="Work" hidden>
+            <header class="section-header">
+              <h1>Work</h1>
+              <button class="section-action" id="add-shift" type="button">+ Add shift</button>
+            </header>
+            <div class="work-layout"><div class="work-calendar" aria-label="Work calendar">
+              <header class="calendar-header">
+                <button type="button" id="calendar-prev" aria-label="Previous month">‹</button>
+                <h2 class="calendar-title" id="calendar-month"></h2>
+                <button type="button" id="calendar-next" aria-label="Next month">›</button>
+              </header>
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div class="calendar-days" id="calendar-days" role="grid" aria-labelledby="calendar-month"></div>
+            </div>
+            <aside class="work-aside">
+              <div class="work-stat"><div class="work-stat-name"><span class="work-dot primary"></span> Main work</div><div class="work-stat-line"><strong id="main-hours">0 <small>h</small></strong><span class="hourly-rate" id="main-rate">— €/h</span></div><div class="earnings-line"><span>Received for month</span><span id="main-pay">—</span></div><button class="text-action" id="add-payment" type="button">+ Record salary</button></div>
+              <div class="work-stat"><div class="work-stat-name"><span class="work-dot taltap"></span> TalTap</div><div class="work-stat-line"><strong id="taltap-hours">0 <small>h</small></strong><span class="hourly-rate" id="taltap-rate">— €/h</span></div><div class="earnings-line"><span>Received</span><span id="taltap-pay">—</span></div></div>
+              <p class="work-stat-caption">Hours for the displayed month</p>
+            </aside>
+            </div>
+            <dialog class="shift-dialog" id="shift-dialog" aria-labelledby="shift-dialog-title">
+              <form id="shift-form">
+                <div class="dialog-heading"><h2 id="shift-dialog-title">Add shift</h2><button class="dialog-close" id="close-shift" type="button" aria-label="Close">×</button></div>
+                <label class="field-label" for="shift-date">Date</label>
+                <input class="shift-input" id="shift-date" name="date" type="date" required />
+                <label class="field-label" for="shift-type">Work</label>
+                <select class="shift-input" id="shift-type" name="type"><option value="main">Main work</option><option value="taltap">TalTap</option></select>
+                <label class="field-label" for="shift-hours">Hours</label>
+                <input class="shift-input" id="shift-hours" name="hours" type="number" min="0.25" max="24" step="0.25" placeholder="8" inputmode="decimal" required />
+                <div id="shift-payment-field" hidden><label class="field-label" for="shift-payment">Money received (€)</label><input class="shift-input" id="shift-payment" name="payment" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" /></div><div class="dialog-actions"><button class="danger-action" id="delete-shift" type="button" hidden>Delete</button><button class="shift-submit" id="save-shift" type="submit">Save shift</button></div>
+              </form>
+            </dialog>
+            <dialog class="shift-dialog" id="day-dialog" aria-labelledby="day-dialog-title">
+              <div class="dialog-heading"><h2 id="day-dialog-title">Day</h2><button class="dialog-close" id="close-day" type="button" aria-label="Close">×</button></div>
+              <div id="day-entries" class="day-entries"></div>
+              <button class="shift-submit" id="day-add-shift" type="button">+ Add shift</button>
+            </dialog>
+            <dialog class="shift-dialog" id="payment-dialog" aria-labelledby="payment-dialog-title">
+              <form id="payment-form">
+                <div class="dialog-heading"><h2 id="payment-dialog-title">Record salary</h2><button class="dialog-close" id="close-payment" type="button" aria-label="Close">×</button></div>
+                <label class="field-label" for="payment-month">Work month</label>
+                <input class="shift-input" id="payment-month" type="month" required />
+                <label class="field-label" for="payment-date">Date received</label>
+                <input class="shift-input" id="payment-date" type="date" required />
+                <label class="field-label" for="payment-amount">Amount received (€)</label>
+                <input class="shift-input" id="payment-amount" type="number" min="0.01" step="0.01" inputmode="decimal" required />
+                <button class="shift-submit" type="submit">Save payment</button>
+              </form>
+            </dialog>
+          </section>
+          <section class="page page-debts" data-view="debts" aria-label="Debts and credits" hidden>
+            <div class="debt-container">
+              <header class="debts-top">
+                <div class="debt-summary">
+                  <div class="debt-kicker">TOTAL REMAINING</div>
+                  <div class="debt-grand-total" id="debts-remaining">€0.00</div>
+                  <div class="debt-monthly-summary"><span>Monthly payments</span><strong id="debts-monthly">€0.00</strong></div>
+                </div>
+                <div class="debt-toolbar">
+                  <button class="debt-order-button" id="debt-reorder" type="button" aria-pressed="false" aria-controls="debts-list" hidden>Reorder</button>
+                  <button class="debt-add-button" id="debt-add" type="button" aria-label="Add debt" title="Add debt">+</button>
+                </div>
+              </header>
+              <p class="debt-order-note" id="debt-order-note" hidden>Drag by the grip, or use the arrows. The order is saved on this device.</p>
+              <p class="debt-order-status" id="debt-order-status" aria-live="polite"></p>
+              <div class="debts-list" id="debts-list"></div>
+              <p class="debts-empty" id="debts-empty">No debts yet. Add your first debt or credit.</p>
+            </div>
+          </section>
+          <section class="page page-workouts" data-view="workouts" aria-label="Workouts" hidden>
+            <div class="workout-content">
+              <div id="food-body"></div>
+              <h2>Home Workout</h2>
+              <ul class="workout-exercises">
+                <li>Push-ups</li>
+                <li>Squats</li>
+                <li>Crunches</li>
+              </ul>
+            </div>
+          </section>
+          <section class="page page-nutrition" data-view="nutrition" aria-label="Nutrition" hidden>
+            <header class="section-header"><h1>Nutrition</h1></header>
+            <div class="nutrition-content" id="nutrition-content" hidden>
+              <section id="nutrition-overview" aria-label="Daily meals">
+                <header class="nutrition-heading nutrition-day-heading">
+                  <div class="nutrition-day-picker">
+                    <button class="nutrition-button" id="nutrition-prev" type="button" aria-label="Previous day">‹</button>
+                    <div class="nutrition-day">
+                      <h2 id="nutrition-day-title" tabindex="-1">Today</h2>
+                      <input class="shift-input" id="nutrition-date" type="date" aria-label="Meal date" />
+                    </div>
+                    <button class="nutrition-button" id="nutrition-next" type="button" aria-label="Next day">›</button>
+                  </div>
+                  <div class="nutrition-actions">
+                    <button class="nutrition-button" id="nutrition-catalog-link" type="button">Products</button>
+                    <button class="nutrition-button" id="nutrition-dishes-link" type="button">Dishes</button>
+                  </div>
+                </header>
+                <div class="nutrition-day-meals" id="nutrition-day-meals"></div>
+                <footer class="nutrition-day-total">Eaten <strong id="nutrition-day-total" aria-live="polite"></strong></footer>
+              </section>
+              <section id="nutrition-catalog" aria-labelledby="nutrition-catalog-title" hidden>
+                <button class="nutrition-back" id="nutrition-catalog-back" type="button">‹ Back</button>
+                <header class="nutrition-heading nutrition-subheading">
+                  <h2 id="nutrition-catalog-title" tabindex="-1">Products</h2>
+                  <button class="section-action" id="nutrition-add" type="button">+ Add product</button>
+                </header>
+                <div id="nutrition-products" class="nutrition-grid"></div>
+              </section>
+              <section id="nutrition-dishes" aria-labelledby="nutrition-dishes-title" hidden>
+                <button class="nutrition-back" id="nutrition-dishes-back" type="button">‹ Day</button>
+                <header class="nutrition-heading nutrition-subheading">
+                  <h2 id="nutrition-dishes-title" tabindex="-1">Dishes</h2>
+                  <button class="section-action" id="nutrition-add-dish" type="button">+ Cook a batch</button>
+                </header>
+                <div id="nutrition-dish-list" class="nutrition-grid"></div>
+              </section>
+              <section id="nutrition-builder" aria-labelledby="nutrition-meal-title" hidden>
+                <button class="nutrition-back" id="nutrition-day-back" type="button">‹ Day</button>
+                <header class="nutrition-heading nutrition-subheading">
+                  <h2 id="nutrition-meal-title" tabindex="-1"></h2>
+                  <button class="nutrition-button" id="nutrition-builder-catalog" type="button">Products</button>
+                </header>
+                <div id="nutrition-picker" class="nutrition-grid"></div>
+                <div class="nutrition-cart-bar" id="nutrition-cart-bar" hidden>
+                  <button class="nutrition-cart-button" id="nutrition-open-cart" type="button">
+                    <span id="nutrition-cart-label"></span><strong id="nutrition-cart-total"></strong>
+                  </button>
+                </div>
+                <p id="nutrition-action-error" role="alert"></p>
+              </section>
+            </div>
+            <p id="nutrition-status" role="status"></p>
+          </section>
+        </main>
+      </div>
+    </div>
+    <dialog class="shift-dialog" data-accent="finances" id="income-dialog" aria-labelledby="income-title">
+      <form id="income-form">
+        <div class="dialog-heading"><h2 id="income-title">Add income</h2><button class="dialog-close" id="income-close" type="button" aria-label="Close">×</button></div>
+        <label class="field-label" for="income-amount" id="income-amount-label">Amount received (€)</label>
+        <input class="shift-input" id="income-amount" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" placeholder="0.00" required />
+        <label class="field-label" for="income-account">Account</label><select class="shift-input" id="income-account" required></select>
+        <div id="income-date-field"><label class="field-label" for="income-date">Date received</label><input class="shift-input" id="income-date" type="date" required /></div>
+        <p class="budget-dialog-period" id="income-note"></p>
+        <button class="shift-submit" id="income-submit" type="submit">Add income</button>
+        <p class="debt-form-error" id="income-error" role="alert"></p>
+      </form>
+    </dialog>
+    <dialog class="shift-dialog" data-accent="finances" id="budget-dialog" aria-labelledby="budget-title">
+      <form id="budget-form">
+        <div class="dialog-heading"><h2 id="budget-title">Budget</h2><button class="dialog-close" id="budget-close" type="button" aria-label="Close">×</button></div>
+        <p class="budget-dialog-period" id="budget-period"></p>
+        <div id="budget-limit-field" hidden><label class="field-label" for="budget-limit">Monthly budget (€)</label>
+        <input class="shift-input" id="budget-limit" name="limit" type="number" min="0" max="999999999" step="0.01" inputmode="decimal" placeholder="No limit" /></div>
+        <div id="budget-expense-field"><label class="field-label" for="budget-spent">Expense amount (€)</label>
+        <input class="shift-input" id="budget-spent" name="spent" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" placeholder="0.00" required />
+        <label class="field-label" for="expense-account">Pay from</label><select class="shift-input" id="expense-account" required></select>
+        <label class="field-label" for="expense-date">Date</label><input class="shift-input" id="expense-date" type="date" required /></div>
+        <button class="text-action" id="budget-edit-limit" type="button">Edit monthly budget</button>
+        
+        <button class="shift-submit" id="budget-submit" type="submit">Add expense</button>
+        <p class="debt-form-error" id="budget-error" role="alert"></p>
+      </form>
+    </dialog>
+    <dialog class="shift-dialog debt-dialog" id="debt-editor" aria-labelledby="debt-editor-title">
+      <form id="debt-form">
+        <div class="dialog-heading"><h2 id="debt-editor-title">Add debt</h2><button class="dialog-close" type="button" data-close-debt="debt-editor" aria-label="Close">×</button></div>
+        <label class="field-label" for="debt-name">Name</label>
+        <input class="shift-input" id="debt-name" type="text" maxlength="90" placeholder="Phone credit" required />
+        <label class="field-label" for="debt-type">Type</label>
+        <select class="shift-input" id="debt-type"><option value="credit">Credit</option><option value="debt">Debt</option></select>
+        <label class="field-label" for="debt-total">Original amount (€)</label>
+        <input class="shift-input" id="debt-total" type="text" inputmode="decimal" required />
+        <label class="field-label" for="debt-already-paid">Already paid (€)</label>
+        <input class="shift-input" id="debt-already-paid" type="text" inputmode="decimal" value="0" required />
+        <label class="field-label" for="debt-monthly-payment">Monthly payment (€)</label>
+        <input class="shift-input" id="debt-monthly-payment" type="text" inputmode="decimal" value="0" required />
+        <div class="dialog-actions">
+          <button class="danger-action" id="debt-delete" type="button" hidden>Delete</button>
+          <button class="shift-submit" type="submit">Save</button>
+        </div>
+        <p class="debt-form-error" id="debt-error" role="alert"></p>
+      </form>
+    </dialog>
+    <dialog class="shift-dialog debt-dialog" id="debt-details" aria-labelledby="debt-details-title">
+      <div class="dialog-heading"><h2 id="debt-details-title">Debt</h2><button class="dialog-close" type="button" data-close-debt="debt-details" aria-label="Close">×</button></div>
+      <div id="debt-details-body"></div>
+      <div class="debt-detail-actions">
+        <button class="cloud-secondary" id="debt-edit-action" type="button">Edit details</button>
+        <button class="shift-submit" id="debt-pay-action" type="button">+ Add payment</button>
+      </div>
+    </dialog>
+    <dialog class="shift-dialog debt-dialog" id="debt-payment-dialog" aria-labelledby="debt-payment-title">
+      <form id="debt-payment-form">
+        <div class="dialog-heading"><h2 id="debt-payment-title">Add payment</h2><button class="dialog-close" type="button" data-close-debt="debt-payment-dialog" aria-label="Close">×</button></div>
+        <label class="field-label" for="debt-payment-date">Date</label>
+        <input class="shift-input" type="date" id="debt-payment-date" required />
+        <label class="field-label" for="debt-payment-amount">Amount (€)</label>
+        <input class="shift-input" type="text" id="debt-payment-amount" inputmode="decimal" required />
+        <label class="field-label" for="debt-payment-account">Paid from</label>
+        <select class="shift-input" id="debt-payment-account"></select>
+        <button class="shift-submit" type="submit">Save payment</button>
+        <p class="debt-form-error" id="debt-payment-error" role="alert"></p>
+      </form>
+    </dialog>
+    <dialog class="shift-dialog cloud-dialog" id="cloud-dialog" aria-labelledby="cloud-title">
+      <div class="dialog-heading">
+        <h2 id="cloud-title">Cloud sync</h2>
+        <button class="dialog-close" id="cloud-close" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="cloud-status" id="cloud-status">Connecting…</p>
+      <div id="cloud-signed-out">
+        <p class="cloud-help">Use the same account on your phone and computer to keep finances, budgets, work, debts and Food & Body synchronized.</p>
+        <form id="cloud-form">
+          <label class="field-label" for="cloud-email">Email</label>
+          <input class="shift-input" id="cloud-email" type="email" autocomplete="username" required />
+          <label class="field-label" for="cloud-password">Password</label>
+          <input class="shift-input" id="cloud-password" type="password" minlength="6" autocomplete="current-password" required />
+          <div class="cloud-auth-actions">
+            <button class="shift-submit" type="submit" id="cloud-login">Sign in</button>
+            <button class="cloud-secondary" type="button" id="cloud-register">Create account</button>
+            <button class="cloud-forgot" type="button" id="cloud-forgot">Forgot password?</button>
+          </div>
+        </form>
+      </div>
+      <div id="cloud-signed-in" hidden>
+        <div class="cloud-email-display" id="cloud-current-email"></div>
+        <button class="cloud-secondary" type="button" id="cloud-sync-now">Sync now</button>
+        <button class="cloud-signout" type="button" id="cloud-signout">Sign out</button>
+      </div>
+      <form id="cloud-recovery-form" hidden>
+        <p class="cloud-help">Choose a new password for your Personal Hub account.</p>
+        <label class="field-label" for="cloud-new-password">New password</label>
+        <input class="shift-input" id="cloud-new-password" type="password" minlength="8" autocomplete="new-password" required />
+        <button class="shift-submit" type="submit">Update password</button>
+      </form>
+      <p class="cloud-message" id="cloud-message" role="status" aria-live="polite"></p>
+    </dialog>
+    <dialog class="shift-dialog nutrition-dialog nutrition-cart" id="nutrition-cart" aria-labelledby="nutrition-cart-title">
+      <div class="dialog-heading">
+        <h2 id="nutrition-cart-title"></h2>
+        <button class="dialog-close" id="nutrition-close-cart" type="button" aria-label="Close meal">×</button>
+      </div>
+      <div id="nutrition-meal" class="nutrition-list"></div>
+      <div id="nutrition-totals"></div>
+      <button class="shift-submit" id="nutrition-eaten" type="button" hidden>Mark as eaten</button>
+      <p class="debt-form-error" id="nutrition-cart-error" role="alert"></p>
+    </dialog>
+    <dialog class="shift-dialog nutrition-dialog" id="nutrition-dialog" aria-labelledby="nutrition-dialog-title">
+      <form id="nutrition-form">
+        <div class="dialog-heading">
+          <h2 id="nutrition-dialog-title"></h2>
+          <button class="dialog-close" id="nutrition-close" type="button" aria-label="Close">×</button>
+        </div>
+        <div id="nutrition-fields"></div>
+        <button class="shift-submit" id="nutrition-save" type="submit">Save</button>
+        <p class="debt-form-error" id="nutrition-error" role="alert"></p>
+      </form>
+    </dialog>
+    <script type="module" src="./src/main.js?v=debt-grid-1"></script>
+    <script type="module" src="./src/nutrition.js?v=dishes-1"></script>
+    <script type="module" src="./src/workouts.js?v=nutrition-1"></script>
+  </body>
+</html>
+
