@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 test('only the Debts payment form owns the account selector', () => {
-  const html = fs.readFileSync('index.html', 'utf8');
+  const html = fs.readFileSync('legacy.html', 'utf8');
   assert.equal((html.match(/\bid="debt-payment-account"/g) || []).length, 1);
   const debtForm = html.match(/<form\b[^>]*\bid="debt-payment-form"[^>]*>([\s\S]*?)<\/form>/);
   assert.ok(debtForm);
