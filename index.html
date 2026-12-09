@@ -8,11 +8,11 @@
 <title>Таблица · Personal Hub</title>
 <link rel="icon" type="image/png" href="./E9D95348-4830-4286-8053-711E88340FA9.png">
 <link rel="apple-touch-icon" href="./E9D95348-4830-4286-8053-711E88340FA9.png">
-<link rel="stylesheet" href="table-v2/table.css?v=account-details">
+<link rel="stylesheet" href="table-v2/table.css?v=payment-method">
 <script src="table-v2/table.js" defer></script>
 <script src="table-v2/vendor/supabase-2.120.0.js" defer></script>
 <script src="table-v2/config.js" defer></script>
-<script src="table-v2/runtime-20261209e.js" defer></script>
+<script src="table-v2/runtime-20261209f.js" defer></script>
 </head>
 <body>
 <section id="sign-in" class="auth-pane" aria-labelledby="auth-heading">
@@ -37,6 +37,7 @@
 <div><dt>Карта</dt><dd id="split-card">—</dd></div>
 <div id="split-remainder-row" hidden><dt id="split-remainder-label">Без разбивки</dt><dd id="split-remainder">—</dd></div>
 </dl>
+<p id="split-no-base" class="sample" hidden>Без указанного остатка показана только сумма операций.</p>
 <details id="split-editor" class="account-details">
 <summary>Изменить разбивку</summary>
 <form id="split-form" class="opening-form" novalidate>
@@ -44,7 +45,7 @@
 <input id="split-cash-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" maxlength="24">
 <label for="split-card-input">Карта, €</label>
 <input id="split-card-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" maxlength="24">
-<p class="sample">Введи текущие суммы. Записи в таблице не распределяются между кэшем и картой автоматически.</p>
+<p class="sample">Укажи, сколько денег есть сейчас. Следующие операции с выбранной картой или кэшем будут менять эти остатки.</p>
 <p id="split-status" class="sample" role="status" hidden></p>
 <button type="submit">Сохранить разбивку</button>
 </form>
