@@ -8,11 +8,11 @@
 <title>Таблица · Personal Hub</title>
 <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3">
-<link rel="stylesheet" href="table-v2/table.css?v=ledger1">
+<link rel="stylesheet" href="table-v2/table.css?v=category-chips">
 <script src="table-v2/table.js" defer></script>
 <script src="table-v2/vendor/supabase-2.120.0.js" defer></script>
 <script src="table-v2/config.js" defer></script>
-<script src="table-v2/runtime-20261209b.js" defer></script>
+<script src="table-v2/runtime-20261209c.js" defer></script>
 </head>
 <body>
 <section id="sign-in" class="auth-pane" aria-labelledby="auth-heading">
@@ -74,6 +74,20 @@
 </div>
 </dialog>
 </div>
+<dialog id="category-picker" aria-labelledby="category-title">
+<form id="category-form">
+<header class="picker-head">
+<h2 id="category-title">Категория</h2>
+<button class="picker-done" type="submit">Готово</button>
+</header>
+<label class="category-label" for="category-name">Название</label>
+<input id="category-name" list="ledger-categories" autocomplete="off" maxlength="80" placeholder="Например, Groceries">
+<div id="category-preview" aria-hidden="true"></div>
+<div id="category-colors" class="color-palette" role="group" aria-label="Цвет категории"></div>
+<div id="category-icons" class="icon-palette" role="group" aria-label="Значок категории"></div>
+<footer class="category-actions"><button type="button" id="category-remove">Убрать из ячейки</button><button type="button" id="category-cancel">Отмена</button></footer>
+</form>
+</dialog>
 <details class="hub-settings">
 <summary aria-label="Настройки" title="Настройки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4l.5 2.4a7 7 0 0 1 1.6.9l2.4-.8 2 3.5-1.9 1.7a7 7 0 0 1 0 1.8l1.9 1.7-2 3.5-2.4-.8a7 7 0 0 1-1.6.9L14 21h-4l-.5-2.4a7 7 0 0 1-1.6-.9l-2.4.8-2-3.5 1.9-1.7a7 7 0 0 1 0-1.8L3.5 9.8l2-3.5 2.4.8a7 7 0 0 1 1.6-.9L10 3z"/><circle cx="12" cy="12" r="3"/></svg></summary>
 <nav class="settings-panel" aria-label="Настройки хаба">
