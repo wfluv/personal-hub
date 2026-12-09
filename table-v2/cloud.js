@@ -5,7 +5,7 @@
   const db=window.supabase.createClient(window.HubConfig.url,window.HubConfig.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   const allowed=new Set(['hub2.table.column-layout.v1','hub2.table.entries.v1']);
   let uid, revision=0, state={}, dirty=false, conflict=false, busy, timer;
-  const message=(text,canRetry=false)=>{status.textContent=text;retry.hidden=!canRetry;};
+  const message=(text,canRetry=false)=>{status.textContent=text;retry.hidden=!canRetry;status.parentElement.hidden=!text&&!canRetry;};
   function dataError(error) {
     return error?.code==='42501' ? 'Нет доступа к таблице. Проверь доступ аккаунта.' : 'Сохранение не подтверждено. Повтори, прежде чем закрывать страницу.';
   }
@@ -75,7 +75,8 @@
     await import('./columns.js');
     await import('./rows.js');
     d.querySelector('#sign-in').hidden=true;
-    message(revision?'Сохранено в облаке':'Пустая таблица · изменения сохраняются в облаке');
+    signOut.hidden=false;
+    message(revision?'Сохранено в облаке':'');
   }
   const submit=form.querySelector('button');
   form.addEventListener('submit',async event=>{

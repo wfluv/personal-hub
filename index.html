@@ -8,11 +8,11 @@
 <title>Таблица · Personal Hub</title>
 <link rel="icon" type="image/svg+xml" href="./personal-hub-icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./92E95777-41F5-4DBA-813D-BB1F782572C9.png?v=3">
-<link rel="stylesheet" href="table-v2/table.css?v=editable-rows">
+<link rel="stylesheet" href="table-v2/table.css?v=table-controls">
 <script src="table-v2/table.js" defer></script>
 <script src="table-v2/vendor/supabase-2.120.0.js" defer></script>
 <script src="table-v2/config.js" defer></script>
-<script src="table-v2/cloud.js" defer></script>
+<script src="table-v2/cloud.js?v=table-controls" defer></script>
 </head>
 <body>
 <section id="sign-in" class="auth-pane" aria-labelledby="auth-heading">
@@ -23,7 +23,6 @@
 <button type="submit">Войти</button>
 </form>
 <p id="auth-status" role="status">Вход с аккаунтом прежнего хаба.</p>
-<a class="legacy-link" href="./legacy.html">Открыть прежний хаб</a>
 </section>
 <div id="workspace" hidden>
 <header class="top">
@@ -37,10 +36,10 @@
 <p class="sample">Расчёт баланса ещё не подключён.</p>
 </section>
 </div>
-<div class="session-controls"><a class="legacy-link" href="./legacy.html">Прежний хаб</a><button type="button" id="sign-out">Выйти</button></div>
+<button class="home-placeholder" type="button" disabled aria-label="Главная (пока недоступна)" title="Главная появится позже"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg></button>
 </header>
 <main>
-<div class="grid-actions"><button type="button" id="add-column" hidden>＋ Столбец</button><span id="column-status" class="visually-hidden" role="status"></span></div>
+<div class="grid-actions"><button type="button" id="add-column" aria-label="Добавить столбец" title="Добавить столбец" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span id="column-status" class="visually-hidden" role="status"></span></div>
 <div class="grid-scroll"><table id="column-grid" aria-label="Финансовая таблица"><colgroup><col><col><col><col><col class="grid-extension"></colgroup><thead><tr><th scope="col"></th><th scope="col"></th><th scope="col"></th><th scope="col"></th><th class="grid-extension" aria-hidden="true"></th></tr></thead><tbody>
 <tr><td></td><td></td><td></td><td></td><td class="grid-extension" aria-hidden="true"></td></tr>
 <tr><td></td><td></td><td></td><td></td><td class="grid-extension" aria-hidden="true"></td></tr>
@@ -48,8 +47,8 @@
 <tr><td></td><td></td><td></td><td></td><td class="grid-extension" aria-hidden="true"></td></tr>
 <tr><td></td><td></td><td></td><td></td><td class="grid-extension" aria-hidden="true"></td></tr>
 </tbody></table></div>
-<button type="button" id="add-row" hidden>＋ Строка</button>
-<p class="demo"><span id="cloud-status" role="status">Подключение…</span> <button type="button" id="save-retry" hidden>Повторить</button></p>
+<button type="button" id="add-row" aria-label="Добавить строку" title="Добавить строку" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<p class="demo" hidden><span id="cloud-status" role="status"></span> <button type="button" id="save-retry" hidden>Повторить</button></p>
 <p id="row-save-error" class="save-error" role="status" hidden></p>
 </main>
 <dialog id="column-picker" aria-labelledby="picker-title">
@@ -67,4 +66,11 @@
 </div>
 </dialog>
 </div>
+<details class="hub-settings">
+<summary aria-label="Настройки" title="Настройки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4l.5 2.4a7 7 0 0 1 1.6.9l2.4-.8 2 3.5-1.9 1.7a7 7 0 0 1 0 1.8l1.9 1.7-2 3.5-2.4-.8a7 7 0 0 1-1.6.9L14 21h-4l-.5-2.4a7 7 0 0 1-1.6-.9l-2.4.8-2-3.5 1.9-1.7a7 7 0 0 1 0-1.8L3.5 9.8l2-3.5 2.4.8a7 7 0 0 1 1.6-.9L10 3z"/><circle cx="12" cy="12" r="3"/></svg></summary>
+<nav class="settings-panel" aria-label="Настройки хаба">
+<a href="./legacy.html">Прежний хаб</a>
+<button id="sign-out" type="button" hidden>Выйти</button>
+</nav>
+</details>
 </body></html>
